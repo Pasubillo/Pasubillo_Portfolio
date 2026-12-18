@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminLogoutButton } from "@/components/AdminLogoutButton";
+import { AdminMediaUpload } from "@/components/AdminMediaUpload";
 import { LogoMark } from "@/components/LogoMark";
 import { usePortfolio } from "@/components/PortfolioProvider";
 import { defaultContent, PortfolioContent } from "@/lib/content";
@@ -74,7 +75,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
   const sectionDirty = (section: AdminSectionId) => {
     if (section === "dashboard") return dirty;
     if (section === "profile") {
-      return ["name", "title", "aboutHeading", "aboutCopy", "availability", "location"].some((key) => draft[key as keyof PortfolioContent] !== savedContent[key as keyof PortfolioContent]);
+      return ["name", "title", "aboutHeading", "aboutCopy", "availability", "location", "portraitUrl", "siteLogoUrl"].some((key) => draft[key as keyof PortfolioContent] !== savedContent[key as keyof PortfolioContent]);
     }
     const keys: Partial<Record<AdminSectionId, keyof PortfolioContent>> = {
       navigation: "menu", projects: "projects", skills: "skills", education: "education",
@@ -196,7 +197,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                 </section>
                 <section className="admin-quick-actions">
                   <h3>Quick actions</h3>
-                  <button type="button" onClick={() => { setDraft({ ...draft, projects: [{ id: crypto.randomUUID(), title: "New project", description: "Describe the problem, your work, and the outcome.", href: "", category: "WEB DEVELOPMENT", year: String(new Date().getFullYear()), stack: "NEXT.JS · TYPESCRIPT" }, ...draft.projects] }); go("projects"); }}>Add a project <Plus aria-hidden="true" /></button>
+                  <button type="button" onClick={() => { setDraft({ ...draft, projects: [{ id: crypto.randomUUID(), title: "New project", description: "Describe the problem, your work, and the outcome.", href: "", category: "WEB DEVELOPMENT", year: String(new Date().getFullYear()), stack: "NEXT.JS · TYPESCRIPT", imageUrl: "", logoUrl: "" }, ...draft.projects] }); go("projects"); }}>Add a project <Plus aria-hidden="true" /></button>
                   <button type="button" onClick={() => go("profile")}>Edit profile and introduction <UserRound aria-hidden="true" /></button>
                   <button type="button" onClick={() => go("writing")}>Manage writing <BookOpen aria-hidden="true" /></button>
                   <Link href="/" target="_blank">View live portfolio <ExternalLink aria-hidden="true" /></Link>
@@ -208,6 +209,10 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
           <div className="admin-sections">
           {activeSection === "profile" && <section id="profile">
             <div className="admin-section-title"><span>Profile</span><p>Core public identity and introduction.</p></div>
+            <div className="admin-media-grid">
+              <AdminMediaUpload label="Portrait photo" hint="Shown in the main portfolio introduction. A portrait PNG, JPEG, or WebP works best." value={draft.portraitUrl} previewFit="cover" onChange={(portraitUrl) => setDraft({ ...draft, portraitUrl })} />
+              <AdminMediaUpload label="Site logo" hint="Shown beside your identity in the navigation. Use a transparent logo when possible." value={draft.siteLogoUrl} onChange={(siteLogoUrl) => setDraft({ ...draft, siteLogoUrl })} />
+            </div>
             <div className="field-grid">
               <label>Name<input maxLength={120} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
               <label>Professional title<input maxLength={120} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></label>
@@ -242,6 +247,10 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
             {draft.projects.length === 0 && <p className="admin-empty">No projects yet. Add a project to create the first case-study card.</p>}
             {draft.projects.map((project) => (
               <div className="field-grid nested" key={project.id}>
+                <div className="admin-media-grid wide">
+                  <AdminMediaUpload label="Project cover" hint="A wide screenshot or project visual for the selected-work preview." value={project.imageUrl} previewFit="cover" onChange={(imageUrl) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, imageUrl } : item) })} />
+                  <AdminMediaUpload label="Project logo" hint="Optional client or product mark used in the full project list." value={project.logoUrl} onChange={(logoUrl) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, logoUrl } : item) })} />
+                </div>
                 <label className="wide">Project title<input maxLength={300} value={project.title} onChange={(e) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, title: e.target.value } : item) })} /></label>
                 <label>Category<input maxLength={120} value={project.category} onChange={(e) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, category: e.target.value } : item) })} /></label>
                 <label>Year<input maxLength={20} value={project.year} onChange={(e) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, year: e.target.value } : item) })} /></label>
@@ -251,7 +260,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, projects: draft.projects.filter((item) => item.id !== project.id) })}><Trash2 size={16} /> Remove project</button>
               </div>
             ))}
-            <button className="add-row" onClick={() => setDraft({ ...draft, projects: [...draft.projects, { id: crypto.randomUUID(), title: "New project", description: "Describe the problem, your work, and the outcome.", href: "", category: "WEB DEVELOPMENT", year: String(new Date().getFullYear()), stack: "NEXT.JS · TYPESCRIPT" }] })}><Plus size={16} /> Add project</button>
+            <button className="add-row" onClick={() => setDraft({ ...draft, projects: [...draft.projects, { id: crypto.randomUUID(), title: "New project", description: "Describe the problem, your work, and the outcome.", href: "", category: "WEB DEVELOPMENT", year: String(new Date().getFullYear()), stack: "NEXT.JS · TYPESCRIPT", imageUrl: "", logoUrl: "" }] })}><Plus size={16} /> Add project</button>
           </section>}
 
           {activeSection === "skills" && <section id="skills">
@@ -270,6 +279,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
             <div className="admin-section-title"><span>Education</span><p>Add academic programs, schools, and relevant details.</p></div>
             {draft.education.map((entry) => (
               <div className="field-grid nested" key={entry.id}>
+                <div className="wide"><AdminMediaUpload label="Institution logo" hint="Optional school or university logo displayed with this education record." value={entry.logoUrl} onChange={(logoUrl) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, logoUrl } : item) })} /></div>
                 <label>Program or degree<input maxLength={300} value={entry.program} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, program: e.target.value } : item) })} /></label>
                 <label>Period<input maxLength={120} value={entry.period} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, period: e.target.value } : item) })} /></label>
                 <label className="wide">School or institution<input maxLength={300} value={entry.school} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, school: e.target.value } : item) })} /></label>
@@ -277,13 +287,17 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, education: draft.education.filter((item) => item.id !== entry.id) })}><Trash2 size={16} /> Remove education entry</button>
               </div>
             ))}
-            <button className="add-row" onClick={() => setDraft({ ...draft, education: [...draft.education, { id: crypto.randomUUID(), program: "New program", school: "Institution", period: "YEAR — YEAR", detail: "Add relevant academic details." }] })}><Plus size={16} /> Add education</button>
+            <button className="add-row" onClick={() => setDraft({ ...draft, education: [...draft.education, { id: crypto.randomUUID(), program: "New program", school: "Institution", period: "YEAR — YEAR", detail: "Add relevant academic details.", logoUrl: "" }] })}><Plus size={16} /> Add education</button>
           </section>}
 
           {activeSection === "certificates" && <section id="certificates">
             <div className="admin-section-title"><span>Certificates</span><p>Publish credentials with an optional verification link.</p></div>
             {draft.certificates.map((certificate) => (
               <div className="field-grid nested" key={certificate.id}>
+                <div className="admin-media-grid wide">
+                  <AdminMediaUpload label="Certificate image" hint="A readable credential preview or certificate scan." value={certificate.imageUrl} previewFit="cover" onChange={(imageUrl) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, imageUrl } : item) })} />
+                  <AdminMediaUpload label="Credential badge" hint="Optional compact badge or issuer mark." value={certificate.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, badgeUrl } : item) })} />
+                </div>
                 <label className="wide">Certificate title<input maxLength={300} value={certificate.title} onChange={(e) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, title: e.target.value } : item) })} /></label>
                 <label>Issuer<input maxLength={300} value={certificate.issuer} onChange={(e) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, issuer: e.target.value } : item) })} /></label>
                 <label>Year<input maxLength={120} value={certificate.year} onChange={(e) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, year: e.target.value } : item) })} /></label>
@@ -291,7 +305,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, certificates: draft.certificates.filter((item) => item.id !== certificate.id) })}><Trash2 size={16} /> Remove certificate</button>
               </div>
             ))}
-            <button className="add-row" onClick={() => setDraft({ ...draft, certificates: [...draft.certificates, { id: crypto.randomUUID(), title: "New certificate", issuer: "Issuing organization", year: String(new Date().getFullYear()), href: "" }] })}><Plus size={16} /> Add certificate</button>
+            <button className="add-row" onClick={() => setDraft({ ...draft, certificates: [...draft.certificates, { id: crypto.randomUUID(), title: "New certificate", issuer: "Issuing organization", year: String(new Date().getFullYear()), href: "", imageUrl: "", badgeUrl: "" }] })}><Plus size={16} /> Add certificate</button>
           </section>}
 
           {activeSection === "achievements" && <section id="achievements">
@@ -299,13 +313,14 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
             {draft.achievements.length === 0 && <p className="admin-empty">No achievements published. Nothing is shown on the public site.</p>}
             {draft.achievements.map((achievement) => (
               <div className="field-grid nested" key={achievement.id}>
+                <div className="wide"><AdminMediaUpload label="Achievement badge" hint="Optional award badge, seal, or recognition mark." value={achievement.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, badgeUrl } : item) })} /></div>
                 <label>Year<input maxLength={20} value={achievement.year} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, year: e.target.value } : item) })} /></label>
                 <label>Achievement title<input maxLength={300} value={achievement.title} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, title: e.target.value } : item) })} /></label>
                 <label className="wide">Details<textarea maxLength={2000} value={achievement.detail} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, detail: e.target.value } : item) })} /></label>
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, achievements: draft.achievements.filter((item) => item.id !== achievement.id) })}><Trash2 size={16} /> Remove achievement</button>
               </div>
             ))}
-            <button className="add-row" onClick={() => setDraft({ ...draft, achievements: [...draft.achievements, { id: crypto.randomUUID(), title: "", detail: "", year: String(new Date().getFullYear()) }] })}><Plus size={16} /> Add achievement</button>
+            <button className="add-row" onClick={() => setDraft({ ...draft, achievements: [...draft.achievements, { id: crypto.randomUUID(), title: "", detail: "", year: String(new Date().getFullYear()), badgeUrl: "" }] })}><Plus size={16} /> Add achievement</button>
           </section>}
 
           {activeSection === "writing" && <section id="writing">

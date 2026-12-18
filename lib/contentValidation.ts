@@ -83,6 +83,19 @@ export function isSafeLink(
   }
 }
 
+function isSafeMediaUrl(value: unknown): boolean {
+  if (typeof value !== "string" || value.length > 2_000) return false;
+  const link = value.trim();
+  if (!link) return true;
+  if (/[\u0000-\u001F\u007F\\]/.test(link)) return false;
+  if (link.startsWith("/")) return !link.startsWith("//");
+  try {
+    return new URL(link).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 // Main portfolio content validation
 export function validatePortfolioContent(
   value: unknown
@@ -159,7 +172,9 @@ export function validatePortfolioContent(
     !validText(content.email, LIMITS.medium, false) ||
     !emailValid ||
     !validText(content.resumeUrl, LIMITS.medium, false) ||
-    !isSafeLink(content.resumeUrl)
+    !isSafeLink(content.resumeUrl) ||
+    !isSafeMediaUrl(content.portraitUrl) ||
+    !isSafeMediaUrl(content.siteLogoUrl)
   ) {
     return {
       valid: false,
@@ -205,7 +220,9 @@ export function validatePortfolioContent(
         !validText(item.category, LIMITS.short) ||
         !validText(item.year, 20) ||
         !validText(item.stack, LIMITS.medium) ||
-        !isSafeLink(item.href)
+        !isSafeLink(item.href) ||
+        !isSafeMediaUrl(item.imageUrl) ||
+        !isSafeMediaUrl(item.logoUrl)
     )
   ) {
     return {
@@ -250,7 +267,8 @@ export function validatePortfolioContent(
         !validText(item.id, LIMITS.short) ||
         !validText(item.title, LIMITS.medium) ||
         !validText(item.detail, LIMITS.long) ||
-        !validText(item.year, 20)
+        !validText(item.year, 20) ||
+        !isSafeMediaUrl(item.badgeUrl)
     )
   ) {
     return {
@@ -294,7 +312,8 @@ export function validatePortfolioContent(
         !validText(item.program, LIMITS.medium) ||
         !validText(item.school, LIMITS.medium) ||
         !validText(item.period, LIMITS.short) ||
-        !validText(item.detail, LIMITS.long)
+        !validText(item.detail, LIMITS.long) ||
+        !isSafeMediaUrl(item.logoUrl)
     )
   ) {
     return {
@@ -317,7 +336,9 @@ export function validatePortfolioContent(
         !validText(item.title, LIMITS.medium) ||
         !validText(item.issuer, LIMITS.medium) ||
         !validText(item.year, LIMITS.short) ||
-        !isSafeLink(item.href)
+        !isSafeLink(item.href) ||
+        !isSafeMediaUrl(item.imageUrl) ||
+        !isSafeMediaUrl(item.badgeUrl)
     )
   ) {
     return {

@@ -38,7 +38,9 @@ export default async function HomePage() {
       <main id="main-content" className="classic-shell" aria-label="Rod Ian Pasubillo portfolio">
         <header className="scroll-nav" aria-label="Current section navigation">
           <div className="scroll-nav-identity">
-            <a className="scroll-nav-brand" href="#top" aria-label={`${content.name}, back to top`}>{content.name}</a>
+            <a className={`scroll-nav-brand${content.siteLogoUrl ? " has-logo" : ""}`} href="#top" aria-label={`${content.name}, back to top`}>
+              {content.siteLogoUrl ? <Image src={content.siteLogoUrl} alt="" width={120} height={40} unoptimized /> : content.name}
+            </a>
             <span className="scroll-nav-divider" aria-hidden="true" />
             <span className="scroll-nav-role">{content.title}</span>
           </div>
@@ -48,7 +50,9 @@ export default async function HomePage() {
         </header>
         <div id="top" className="classic-first-view">
         <header className="classic-header" aria-label="Primary navigation">
-          <a className="r-header-brand" data-region="header-brand" href="#top">{content.name}</a>
+          <a className={`r-header-brand${content.siteLogoUrl ? " has-logo" : ""}`} data-region="header-brand" href="#top" aria-label={content.name}>
+            {content.siteLogoUrl ? <Image src={content.siteLogoUrl} alt="" width={180} height={54} unoptimized /> : content.name}
+          </a>
           <span className="r-header-divider" data-region="header-divider" aria-hidden="true" />
           <span className="r-header-role" data-region="header-role">{content.title}</span>
           <nav className="classic-dynamic-nav">
@@ -71,7 +75,7 @@ export default async function HomePage() {
             <span>Contact me</span><Mail aria-hidden="true" />
           </a>
           <figure className="r-portrait" data-region="portrait">
-            <Image src={portraitPlate} alt="Rod Ian Pasubillo in formal attire" priority sizes="42vw" />
+            <Image src={content.portraitUrl || portraitPlate} alt={`${content.name} portrait`} preload sizes="42vw" unoptimized={Boolean(content.portraitUrl)} />
           </figure>
           <span className="r-hero-bottom-rule" data-region="hero-bottom-rule" aria-hidden="true" />
         </section>
@@ -87,7 +91,7 @@ export default async function HomePage() {
             return (
               <article className={`r-project-${number}-card classic-project-card`} data-region={`project-${number}-card`} key={project.title}>
                 <figure className={`r-project-${number}-visual classic-project-visual`} data-region={`project-${number}-visual`}>
-                  <Image src={projectPlates[index] || projectOnePlate} alt="" sizes="13vw" />
+                  <Image className={project.imageUrl ? "uploaded-cover" : undefined} src={project.imageUrl || projectPlates[index] || projectOnePlate} alt={project.imageUrl ? `${project.title} project preview` : ""} sizes="13vw" unoptimized={Boolean(project.imageUrl)} />
                 </figure>
                 <h3 className={`r-project-${number}-title`} data-region={`project-${number}-title`}>{project.title}</h3>
                 <p className={`r-project-${number}-description`} data-region={`project-${number}-description`}>{project.description}</p>
@@ -113,6 +117,7 @@ export default async function HomePage() {
               <article className="ledger-row" key={project.id}>
                 <span className="ledger-number">{String(index + 1).padStart(2, "0")}</span>
                 <div className="ledger-main">
+                  {project.logoUrl && <Image className="ledger-logo" src={project.logoUrl} alt={`${project.title} logo`} width={96} height={48} unoptimized />}
                   <p>{project.category} · {project.year}</p>
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
@@ -150,6 +155,7 @@ export default async function HomePage() {
             <div className="credential-list">
               {content.education.map((entry) => (
                 <article key={entry.id}>
+                  {entry.logoUrl && <Image className="credential-mark" src={entry.logoUrl} alt={`${entry.school} logo`} width={72} height={72} unoptimized />}
                   <div><span>{entry.period}</span><h3>{entry.program}</h3></div>
                   <strong>{entry.school}</strong>
                   <p>{entry.detail}</p>
@@ -162,6 +168,9 @@ export default async function HomePage() {
             <div className="credential-list">
               {content.certificates.map((certificate) => (
                 <article key={certificate.id}>
+                  {(certificate.badgeUrl || certificate.imageUrl) && (
+                    <Image className={certificate.badgeUrl ? "credential-mark" : "credential-image"} src={certificate.badgeUrl || certificate.imageUrl} alt={`${certificate.title} ${certificate.badgeUrl ? "badge" : "certificate"}`} width={certificate.badgeUrl ? 72 : 320} height={certificate.badgeUrl ? 72 : 180} unoptimized />
+                  )}
                   <div><span>{certificate.year}</span><h3>{certificate.title}</h3></div>
                   <strong>{certificate.issuer}</strong>
                   {certificate.href ? <a href={certificate.href}>View credential <ArrowRight aria-hidden="true" /></a> : <p>Verification link can be added in Admin.</p>}
@@ -177,7 +186,7 @@ export default async function HomePage() {
               <div><h2 id="achievements-title">Milestones</h2><p>Selected professional and academic achievements.</p></div>
             </div>
             <div className="achievement-list" data-reveal="ledger">
-              {content.achievements.map((achievement) => <article key={achievement.id}><span>{achievement.year}</span><h3>{achievement.title}</h3><p>{achievement.detail}</p></article>)}
+              {content.achievements.map((achievement) => <article className={achievement.badgeUrl ? "has-badge" : ""} key={achievement.id}>{achievement.badgeUrl && <Image className="achievement-badge" src={achievement.badgeUrl} alt={`${achievement.title} badge`} width={64} height={64} unoptimized />}<span>{achievement.year}</span><h3>{achievement.title}</h3><p>{achievement.detail}</p></article>)}
             </div>
           </section>
         )}

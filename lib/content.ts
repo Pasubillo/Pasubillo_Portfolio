@@ -7,12 +7,14 @@ export type Project = {
   category: string;
   year: string;
   stack: string;
+  imageUrl: string;
+  logoUrl: string;
 };
 export type Post = { id: string; title: string; excerpt: string; href: string; date: string };
-export type Achievement = { id: string; title: string; detail: string; year: string };
+export type Achievement = { id: string; title: string; detail: string; year: string; badgeUrl: string };
 export type Skill = { id: string; name: string; detail: string };
-export type Education = { id: string; program: string; school: string; period: string; detail: string };
-export type Certificate = { id: string; title: string; issuer: string; year: string; href: string };
+export type Education = { id: string; program: string; school: string; period: string; detail: string; logoUrl: string };
+export type Certificate = { id: string; title: string; issuer: string; year: string; href: string; imageUrl: string; badgeUrl: string };
 
 export type PortfolioContent = {
   name: string;
@@ -23,6 +25,8 @@ export type PortfolioContent = {
   location: string;
   email: string;
   resumeUrl: string;
+  portraitUrl: string;
+  siteLogoUrl: string;
   menu: MenuItem[];
   projects: Project[];
   posts: Post[];
@@ -42,6 +46,8 @@ export const defaultContent: PortfolioContent = {
   location: "BASED IN THE PHILIPPINES · WORKING WORLDWIDE",
   email: "",
   resumeUrl: "",
+  portraitUrl: "",
+  siteLogoUrl: "",
   menu: [
     { id: "about", label: "ABOUT", href: "#top" },
     { id: "projects", label: "PROJECTS", href: "#projects" },
@@ -61,6 +67,8 @@ export const defaultContent: PortfolioContent = {
       category: "PORTFOLIO DEVELOPMENT",
       year: "2026",
       stack: "NEXT.JS · TYPESCRIPT · DATABASE",
+      imageUrl: "",
+      logoUrl: "",
     },
     {
       id: "template-project-two",
@@ -71,6 +79,8 @@ export const defaultContent: PortfolioContent = {
       category: "WEB APPLICATION",
       year: "2026",
       stack: "REACT · API · RESPONSIVE UI",
+      imageUrl: "",
+      logoUrl: "",
     },
     {
       id: "template-project-three",
@@ -81,6 +91,8 @@ export const defaultContent: PortfolioContent = {
       category: "DESIGN & DEVELOPMENT",
       year: "2025",
       stack: "NEXT.JS · CMS · MOTION",
+      imageUrl: "",
+      logoUrl: "",
     },
   ],
   posts: [
@@ -109,10 +121,10 @@ export const defaultContent: PortfolioContent = {
     { id: "product-ui", name: "Accessible UI", detail: "Clear interaction patterns that work across devices, inputs, and screen sizes." },
   ],
   education: [
-    { id: "education-template", program: "Education record", school: "Add your school or institution in Admin", period: "YEAR — YEAR", detail: "Add your degree, program, relevant coursework, and academic highlights." },
+    { id: "education-template", program: "Education record", school: "Add your school or institution in Admin", period: "YEAR — YEAR", detail: "Add your degree, program, relevant coursework, and academic highlights.", logoUrl: "" },
   ],
   certificates: [
-    { id: "certificate-template", title: "Certificate title", issuer: "Add the issuing organization in Admin", year: "YEAR", href: "" },
+    { id: "certificate-template", title: "Certificate title", issuer: "Add the issuing organization in Admin", year: "YEAR", href: "", imageUrl: "", badgeUrl: "" },
   ],
 };
 
@@ -130,9 +142,9 @@ export function normalizePortfolioContent(value?: Partial<PortfolioContent> | nu
       ...defaultContent.posts[index % defaultContent.posts.length],
       ...post,
     })) : defaultContent.posts,
-    achievements: Array.isArray(value.achievements) ? value.achievements : [],
+    achievements: Array.isArray(value.achievements) ? value.achievements.map((item) => ({ ...item, badgeUrl: item.badgeUrl ?? "" })) : [],
     skills: Array.isArray(value.skills) ? value.skills : defaultContent.skills,
-    education: Array.isArray(value.education) ? value.education : defaultContent.education,
-    certificates: Array.isArray(value.certificates) ? value.certificates : defaultContent.certificates,
+    education: Array.isArray(value.education) ? value.education.map((item) => ({ ...item, logoUrl: item.logoUrl ?? "" })) : defaultContent.education,
+    certificates: Array.isArray(value.certificates) ? value.certificates.map((item) => ({ ...item, imageUrl: item.imageUrl ?? "", badgeUrl: item.badgeUrl ?? "" })) : defaultContent.certificates,
   };
 }
