@@ -3,7 +3,6 @@
 import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function AdminLoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -22,10 +21,14 @@ export function AdminLoginForm({ configured }: { configured: boolean }) {
     setMessage("Checking your credentials…");
 
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        setMessage("Invalid email or password.");
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const payload = await response.json() as { error?: string };
+      if (!response.ok) {
+        setMessage(payload.error || "Unable to sign in.");
         return;
       }
       router.replace("/admin/mfa");

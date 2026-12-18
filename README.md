@@ -16,14 +16,16 @@ Open `http://localhost:3000` for the portfolio and `http://localhost:3000/admin/
 1. Copy `.env.example` to `.env.local`.
 2. Set `DATABASE_URL` to the Supabase PostgreSQL connection string.
 3. Add the Supabase project URL and publishable key.
-4. Set `ADMIN_EMAIL` to the exact email of the authorized Supabase Auth user.
-5. Run the database migration:
+4. Create that email/password user in Supabase Auth, then set `ADMIN_EMAIL` to the exact same email.
+5. Run the database migration after the Auth user exists:
 
 ```bash
 npm run db:migrate
 ```
 
-Restart the development server after changing environment variables. Sign in with the configured Supabase user. The first login enrolls a TOTP authenticator; all admin pages and content API mutations require the resulting AAL2 session.
+The migration registers that Auth user in `portfolio_admins`, enables row-level security, creates the audit log and secure content-save RPC, and provisions the `portfolio-assets` storage bucket. If the Auth user is created later, rerun the migration command to register it.
+
+Restart the development server after changing environment variables. Sign in with the configured Supabase user. The first login enrolls a TOTP authenticator. Login and MFA verification run on the server with per-account and per-address failure limits. All admin pages, uploads, and content mutations require the resulting AAL2 session; every published content change is written to `admin_audit`.
 
 Never commit `.env.local`. It is ignored by Git.
 

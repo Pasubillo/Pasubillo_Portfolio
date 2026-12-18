@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminAccess } from "@/lib/adminAuth";
 import {
-    readPortfolioContent,
-    writePortfolioContent
+    readPortfolioContent
 } from "@/lib/portfolioRepository";
 import { validatePortfolioContent } from "@/lib/contentValidation";
+import { isSameOrigin } from "@/lib/requestSecurity";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,6 +73,12 @@ export async function GET() {
 
 // Update portfolio content
 export async function PUT(request: NextRequest) {
+    if (!isSameOrigin(request)) {
+        return NextResponse.json(
+            { error: "Content update refused." },
+            { status: 403 }
+        );
+    }
     const denied = await authorizeAdmin();
 
     if (denied) return denied;
@@ -138,7 +145,29 @@ export async function PUT(request: NextRequest) {
 
     // Save validated content to the database
     try {
-        await writePortfolioContent(result.content);
+        const supabase = await createSupabaseServerClient();
+        const { error } = await supabase.rpc(
+            "save_portfolio_content",
+            { payload: result.content }
+        );
+
+        if (error) {
+            console.error(
+                "Secure portfolio save failed",
+                error.code,
+                error.message
+            );
+
+            return NextResponse.json(
+                {
+                    error:
+                        error.code === "42501"
+                            ? "Two-factor verification expired. Sign in again."
+                            : "Unable to save portfolio content."
+                },
+                { status: error.code === "42501" ? 403 : 503 }
+            );
+        }
 
         return NextResponse.json({ ok: true });
 

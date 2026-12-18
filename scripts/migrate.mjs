@@ -22,6 +22,17 @@ try {
     await pool.query(sql);
     console.log(`Applied ${migration}`);
   }
+  if (process.env.ADMIN_EMAIL) {
+    const result = await pool.query(
+      `INSERT INTO public.portfolio_admins (user_id)
+       SELECT id FROM auth.users WHERE lower(email) = lower($1)
+       ON CONFLICT (user_id) DO NOTHING
+       RETURNING user_id`,
+      [process.env.ADMIN_EMAIL.trim()],
+    );
+    if (result.rowCount) console.log("Registered ADMIN_EMAIL in portfolio_admins.");
+    else console.log("ADMIN_EMAIL is already registered, or its Supabase Auth user does not exist yet.");
+  }
   console.log("Portfolio database migrations completed.");
 } finally {
   await pool.end();

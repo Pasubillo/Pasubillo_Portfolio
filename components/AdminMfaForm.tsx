@@ -4,7 +4,6 @@ import Image from "next/image";
 import { KeyRound, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type Enrollment = { factorId: string; qrCode: string; secret: string };
 type MfaMode = "loading" | "enroll" | "challenge";
@@ -24,37 +23,25 @@ export function AdminMfaForm({ email }: { email: string }) {
 
     const initialize = async () => {
       try {
-        const supabase = createSupabaseBrowserClient();
-        const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (aalError) throw aalError;
-        if (aal.currentLevel === "aal2") {
-          router.replace("/admin");
-          router.refresh();
-          return;
-        }
+        const response = await fetch("/api/admin/mfa", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "prepare" }),
+        });
+        const payload = await response.json() as { error?: string; mode?: "enroll" | "challenge"; factorId?: string; qrCode?: string; secret?: string };
+        if (!response.ok || !payload.mode || !payload.factorId) throw new Error(payload.error || "Unable to prepare two-factor authentication.");
 
-        const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
-        if (factorsError) throw factorsError;
-        const verified = factors.totp[0];
-        if (verified) {
-          setFactorId(verified.id);
+        setFactorId(payload.factorId);
+        if (payload.mode === "challenge") {
           setMode("challenge");
           setMessage("Enter the current six-digit code from your authenticator app.");
           return;
         }
-
-        const staleFactors = factors.all.filter((factor) => factor.factor_type === "totp" && factor.status === "unverified");
-        await Promise.all(staleFactors.map((factor) => supabase.auth.mfa.unenroll({ factorId: factor.id })));
-
-        const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Portfolio Admin" });
-        if (error) throw error;
-        setFactorId(data.id);
+        if (!payload.qrCode || !payload.secret) throw new Error("Authenticator setup response is incomplete.");
         setEnrollment({
-          factorId: data.id,
-          qrCode: data.totp.qr_code.startsWith("data:")
-              ? data.totp.qr_code
-              : `data:image/svg+xml;utf-8,${encodeURIComponent(data.totp.qr_code)}`,
-          secret: data.totp.secret,
+          factorId: payload.factorId,
+          qrCode: payload.qrCode,
+          secret: payload.secret,
         });
         setMode("enroll");
         setMessage("Scan the QR code, then enter the six-digit code to require 2FA on future logins.");
@@ -79,15 +66,20 @@ export function AdminMfaForm({ email }: { email: string }) {
     setVerifying(true);
     setMessage("Verifying your code…");
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
-      if (challengeError) throw challengeError;
-      const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
-      if (verifyError) throw verifyError;
+      const response = await fetch("/api/admin/mfa", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "verify", factorId, code }),
+      });
+      const payload = await response.json() as { error?: string };
+      if (!response.ok) {
+        setMessage(payload.error || "Unable to verify the authenticator code.");
+        return;
+      }
       router.replace("/admin");
       router.refresh();
     } catch {
-      setMessage("That code was not accepted. Wait for a new code and try again.");
+      setMessage("Verification is unavailable. Check your connection and try again.");
     } finally {
       setVerifying(false);
     }
