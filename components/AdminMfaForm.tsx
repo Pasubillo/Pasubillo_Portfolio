@@ -51,7 +51,9 @@ export function AdminMfaForm({ email }: { email: string }) {
         setFactorId(data.id);
         setEnrollment({
           factorId: data.id,
-          qrCode: `data:image/svg+xml;utf-8,${encodeURIComponent(data.totp.qr_code)}`,
+          qrCode: data.totp.qr_code.startsWith("data:")
+              ? data.totp.qr_code
+              : `data:image/svg+xml;utf-8,${encodeURIComponent(data.totp.qr_code)}`,
           secret: data.totp.secret,
         });
         setMode("enroll");
