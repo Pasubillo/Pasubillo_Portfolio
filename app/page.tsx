@@ -1,5 +1,5 @@
 import Image, { StaticImageData } from "next/image";
-import { ArrowRight, Download, Mail } from "lucide-react";
+import { ArrowRight, ArrowUp, Download, Mail } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { ScrollRevealController } from "@/components/ScrollRevealController";
@@ -207,6 +207,9 @@ export default async function HomePage() {
           <a href="#top">Back to top ↑</a>
           <p>© {new Date().getFullYear()} · Portfolio content managed with PostgreSQL</p>
         </footer>
+        <a className="back-to-top" href="#top" aria-label="Back to the top of the portfolio">
+          <ArrowUp aria-hidden="true" />
+        </a>
       </main>
     </>
   );

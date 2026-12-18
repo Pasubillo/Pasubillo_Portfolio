@@ -27,6 +27,7 @@ export function ScrollRevealController() {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
       root.style.setProperty("--scroll-progress", String(progress));
+      root.dataset.backToTopVisible = String(window.scrollY > window.innerHeight * 0.75);
     };
 
     const handleScroll = () => {
@@ -87,6 +88,7 @@ export function ScrollRevealController() {
       window.removeEventListener("scroll", handleScroll);
       reducedMotion.removeEventListener("change", handlePreferenceChange);
       root.removeAttribute("data-reveal-ready");
+      root.removeAttribute("data-back-to-top-visible");
       root.style.removeProperty("--scroll-progress");
     };
   }, []);

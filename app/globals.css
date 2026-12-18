@@ -349,6 +349,27 @@ html[data-intro-seen="true"] .loading-screen { display: none; }
 .classic-header, .classic-hero, .classic-projects { display: contents; }
 .classic-shell svg { flex: 0 0 auto; width: 1.15em; height: 1.15em; stroke-width: 2; }
 .classic-shell a { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.back-to-top {
+  position: fixed;
+  z-index: 80;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid var(--classic-ink);
+  background: var(--classic-ground);
+  color: var(--classic-blue);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(.16, 1, .3, 1), background-color 160ms ease, color 160ms ease;
+}
+.back-to-top svg { width: 22px; height: 22px; }
+html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.back-to-top:hover { background: var(--classic-blue); color: white; }
 
 .r-header-brand { left: 6.180%; top: 2.120%; width: 17.780%; height: 3.020%; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -.025em; white-space: nowrap; }
 .r-header-divider { left: calc(25.660% + 1px); top: 2.120%; width: 3px; height: 28px; border: 0; background: linear-gradient(90deg, #e7e8ea 0 33%, #cacdd2 33% 66%, #edeff0 66%); filter: blur(.3px); }
@@ -415,6 +436,12 @@ html[data-intro-seen="true"] .loading-screen { display: none; }
 .r-project-three-link { left: 55.15%; top: 71.14%; width: 34.76%; height: 16.60%; }
 
 .classic-anchor, .classic-admin-link { display: none; }
+
+/* Keep the identity-led hero as the complete first screen on landscape desktops.
+   The original composition ends the hero at 67.24% of this shared canvas. */
+@media (min-width: 901px) and (min-aspect-ratio: 4 / 3) {
+  .classic-first-view { min-height: calc(100svh * 1.4872); }
+}
 
 @media (max-width: 1100px) {
   .classic-first-view { min-width: 1100px; }
@@ -678,4 +705,9 @@ html[data-intro-seen="true"] .loading-screen { display: none; }
   .r-header-role { display: none; }
   .classic-header nav.classic-dynamic-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 12px; }
   .classic-header nav a { text-align: left; }
+  .back-to-top { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 48px; height: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top { transition-duration: 0ms; }
 }
