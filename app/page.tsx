@@ -42,7 +42,7 @@ export default async function HomePage() {
             {content.menu.map((item) => <a href={item.href} key={`scroll-${item.id}`}>{item.label}</a>)}
           </nav>
         </header>
-        <div className="classic-first-view">
+        <div id="top" className="classic-first-view">
         <header className="classic-header" aria-label="Primary navigation">
           <a className="r-header-brand" data-region="header-brand" href="#top">{content.name}</a>
           <span className="r-header-divider" data-region="header-divider" aria-hidden="true" />
@@ -55,7 +55,7 @@ export default async function HomePage() {
           <span className="r-header-rule" data-region="header-rule" aria-hidden="true" />
         </header>
 
-        <section id="top" className="classic-hero" aria-labelledby="hero-title">
+        <section className="classic-hero" aria-labelledby="hero-title">
           <p className="r-hero-name" data-region="hero-name">{content.name}</p>
           <h1 id="hero-title" className="r-hero-title" data-region="hero-title">{titleLineOne}{titleRest.length ? " &" : ""}<br />{titleLineTwo}</h1>
           <span className="r-hero-accent" data-region="hero-accent" aria-hidden="true" />

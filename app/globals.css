@@ -253,11 +253,18 @@ html[data-intro-seen="true"] .loading-screen { display: none; }
 .admin-auth-form label { display: grid; gap: 9px; }
 .admin-auth-form label > span { color: #535458; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
 .admin-auth-form input { width: 100%; min-height: 52px; border: 1px solid #aeb3ba; background: #fff; padding: 0 14px; color: #252529; font: 500 17px/1 "Albert Sans", Arial, sans-serif; outline: 0; }
+.admin-auth-form input::placeholder { color: #858990; }
 .admin-auth-form input:focus { border-color: #0857bc; box-shadow: 0 0 0 3px rgba(8, 87, 188, .14); }
 .admin-auth-form input[name="code"] { font-size: 24px; font-variant-numeric: tabular-nums; letter-spacing: .28em; }
-.admin-auth-form button { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; border: 1px solid #0857bc; background: #0857bc; color: #fff; font: 800 14px/1 "Albert Sans", Arial, sans-serif; cursor: pointer; }
-.admin-auth-form button svg:last-child { margin-left: auto; }
-.admin-auth-form button:disabled { cursor: wait; border-color: #b8bdc4; background: #b8bdc4; }
+.admin-auth-submit { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; border: 1px solid #0857bc; background: #0857bc; color: #fff; padding-inline: 18px; font: 800 14px/1 "Albert Sans", Arial, sans-serif; letter-spacing: .08em; cursor: pointer; }
+.admin-auth-submit svg:last-child { margin-left: auto; }
+.admin-auth-submit:disabled { cursor: wait; border-color: #b8bdc4; background: #b8bdc4; }
+.admin-password-field { position: relative; }
+.admin-password-field input { padding-right: 58px; }
+.admin-password-toggle { position: absolute; inset: 4px 4px 4px auto; display: grid; place-items: center; width: 44px; border: 0; background: transparent; color: #535458; cursor: pointer; }
+.admin-password-toggle:hover { background: #eef2f7; color: #0857bc; }
+.admin-password-toggle:disabled { cursor: not-allowed; color: #989da5; }
+.admin-password-toggle svg { width: 19px; height: 19px; }
 .admin-auth-status { min-height: 38px; margin: 0; color: #65686d; font-size: 12px; font-weight: 650; line-height: 1.5; }
 .admin-auth-back { display: inline-flex; margin-top: 28px; color: #0857bc; font-size: 13px; font-weight: 750; }
 .admin-auth-security { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 12px 14px; border: 1px solid #bdd7f5; background: #eef6ff; color: #064caa; font-size: 12px; font-weight: 750; }
@@ -268,6 +275,21 @@ html[data-intro-seen="true"] .loading-screen { display: none; }
 .admin-mfa-enrollment strong { font-size: 14px; }
 .admin-mfa-enrollment p { margin: 8px 0 10px; color: #535458; font-size: 13px; line-height: 1.45; }
 .admin-mfa-enrollment code { display: block; overflow-wrap: anywhere; color: #252529; font-size: 12px; line-height: 1.5; user-select: all; }
+
+.admin-login-page { grid-template-columns: minmax(340px, .82fr) minmax(560px, 1.18fr); place-items: stretch; padding: 0; }
+.admin-login-aside { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 100svh; padding: clamp(36px, 5vw, 76px); overflow: hidden; background: #0857bc; color: #fff; isolation: isolate; }
+.admin-login-watermark { position: absolute; z-index: -1; right: -13%; bottom: -11%; width: min(72vw, 760px); height: auto; color: #fff; opacity: .075; transform: rotate(-8deg); }
+.admin-login-aside-brand { display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 850; letter-spacing: .09em; }
+.admin-login-aside-brand svg { width: 42px; height: 42px; padding: 7px; border: 1px solid rgba(255, 255, 255, .5); color: #fff; }
+.admin-login-aside-copy { margin-block: clamp(64px, 10vh, 120px) 54px; }
+.admin-login-aside-copy h2 { max-width: 620px; margin: 0; font-size: clamp(54px, 6vw, 88px); font-weight: 800; line-height: .88; letter-spacing: -.04em; }
+.admin-login-aside-copy p { max-width: 540px; margin: 34px 0 0; color: #e0edff; font-size: 17px; line-height: 1.6; }
+.admin-login-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255, 255, 255, .38); }
+.admin-login-steps li { display: grid; grid-template-columns: 42px 1fr; gap: 18px; padding-block: 20px; border-bottom: 1px solid rgba(255, 255, 255, .28); }
+.admin-login-steps li > span { font-size: 11px; font-weight: 850; letter-spacing: .08em; }
+.admin-login-steps strong { font-size: 14px; }
+.admin-login-steps p { margin: 5px 0 0; color: #d8e8ff; font-size: 12px; line-height: 1.45; }
+.admin-login-page > .admin-auth-card { align-self: center; width: min(calc(100% - 64px), 650px); margin: 48px auto; }
 
 @keyframes menu-unfold { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @keyframes menu-fold { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
@@ -823,13 +845,36 @@ html[data-theme="dark"] .admin-auth-card { border-color: var(--line); background
 html[data-theme="dark"] .admin-auth-brand { border-color: var(--line-soft); }
 html[data-theme="dark"] :is(.admin-auth-brand span, .admin-auth-heading > span, .admin-auth-form label > span, .admin-auth-status, .admin-auth-loading, .admin-mfa-enrollment p) { color: var(--text-secondary); }
 html[data-theme="dark"] .admin-auth-form input { border-color: #5a616d; background: var(--surface); color: var(--ink); }
+html[data-theme="dark"] .admin-auth-form input::placeholder { color: #8f959f; }
 html[data-theme="dark"] .admin-auth-form input:focus { border-color: #78b2ff; box-shadow: 0 0 0 3px rgba(120, 178, 255, .18); }
+html[data-theme="dark"] .admin-password-toggle { color: #b8bdc6; }
+html[data-theme="dark"] .admin-password-toggle:hover { background: #252a32; color: #78b2ff; }
 html[data-theme="dark"] .admin-auth-error { border-color: #a95151; background: #2b1719; color: #ffadad; }
 html[data-theme="dark"] .admin-auth-security { border-color: #355f92; background: #14243a; color: #9bc8ff; }
 html[data-theme="dark"] .admin-mfa-enrollment { border-color: var(--line); background: var(--surface-subtle); }
 html[data-theme="dark"] .admin-mfa-enrollment code { color: var(--ink); }
 html[data-theme="dark"] :is(.field-grid input, .field-grid textarea, .repeat-row input, .row-actions button) { color: var(--ink); }
 
+@media (max-width: 900px) {
+  .admin-login-page { display: block; }
+  .admin-login-aside { min-height: auto; padding: 34px; }
+  .admin-login-watermark { right: -7%; bottom: -46%; width: 430px; }
+  .admin-login-aside-copy { margin-block: 58px 38px; }
+  .admin-login-aside-copy h2 { font-size: clamp(48px, 10vw, 72px); }
+  .admin-login-aside-copy p { margin-top: 24px; }
+  .admin-login-steps { grid-template-columns: repeat(3, 1fr); }
+  .admin-login-steps li { grid-template-columns: 32px 1fr; padding: 16px 14px 16px 0; border-right: 1px solid rgba(255, 255, 255, .24); }
+  .admin-login-steps li + li { padding-left: 14px; }
+  .admin-login-steps li:last-child { border-right: 0; }
+  .admin-login-page > .admin-auth-card { width: min(calc(100% - 48px), 650px); margin-block: 42px; }
+}
+
 @media (max-width: 600px) {
   .theme-toggle { left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 48px; height: 48px; }
+  .admin-login-aside { padding: 24px; }
+  .admin-login-aside-copy { margin-block: 46px 8px; }
+  .admin-login-aside-copy h2 { font-size: 46px; }
+  .admin-login-aside-copy p { margin-top: 20px; font-size: 15px; }
+  .admin-login-steps { display: none; }
+  .admin-login-page > .admin-auth-card { width: 100%; margin: 0; padding: 34px 24px 96px; border-inline: 0; border-bottom: 0; box-shadow: none; }
 }
