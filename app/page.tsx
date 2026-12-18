@@ -37,7 +37,11 @@ export default async function HomePage() {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <main id="main-content" className="classic-shell" aria-label="Rod Ian Pasubillo portfolio">
         <header className="scroll-nav" aria-label="Current section navigation">
-          <a className="scroll-nav-brand" href="#top" aria-label={`${content.name}, back to top`}>{content.name.split(" ")[0]}</a>
+          <div className="scroll-nav-identity">
+            <a className="scroll-nav-brand" href="#top" aria-label={`${content.name}, back to top`}>{content.name}</a>
+            <span className="scroll-nav-divider" aria-hidden="true" />
+            <span className="scroll-nav-role">{content.title}</span>
+          </div>
           <nav>
             {content.menu.map((item) => <a href={item.href} key={`scroll-${item.id}`}>{item.label}</a>)}
           </nav>
@@ -56,7 +60,6 @@ export default async function HomePage() {
         </header>
 
         <section className="classic-hero" aria-labelledby="hero-title">
-          <p className="r-hero-name" data-region="hero-name">{content.name}</p>
           <h1 id="hero-title" className="r-hero-title" data-region="hero-title">{titleLineOne}{titleRest.length ? " &" : ""}<br />{titleLineTwo}</h1>
           <span className="r-hero-accent" data-region="hero-accent" aria-hidden="true" />
           <p className="r-hero-headline" data-region="hero-headline">{content.aboutHeading}</p>
