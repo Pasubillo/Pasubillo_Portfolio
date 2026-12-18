@@ -1,12 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowUp, Database, HardDrive, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  AlertCircle, ArrowDown, ArrowUp, Award, BookOpen, CheckCircle2, Database,
+  ExternalLink, FileText, FolderKanban, GraduationCap, HardDrive, LayoutDashboard,
+  Mail, Menu, Plus, RotateCcw, Save, ShieldCheck, Sparkles, Trash2, UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AdminLogoutButton } from "@/components/AdminLogoutButton";
+import { LogoMark } from "@/components/LogoMark";
 import { usePortfolio } from "@/components/PortfolioProvider";
 import { defaultContent, PortfolioContent } from "@/lib/content";
 import { validatePortfolioContent } from "@/lib/contentValidation";
+
+type AdminSectionId = "dashboard" | "profile" | "navigation" | "projects" | "skills" | "education" | "certificates" | "achievements" | "writing" | "contact-settings";
+
+const ADMIN_SECTIONS: { id: AdminSectionId; label: string; title: string; description: string; icon: LucideIcon }[] = [
+  { id: "dashboard", label: "Dashboard", title: "Dashboard", description: "Portfolio status, content health, and quick actions.", icon: LayoutDashboard },
+  { id: "profile", label: "Profile", title: "Profile", description: "Public identity, introduction, and availability.", icon: UserRound },
+  { id: "navigation", label: "Navigation", title: "Navigation", description: "Add, rename, reorder, or remove menu items.", icon: Menu },
+  { id: "projects", label: "Projects", title: "Projects", description: "Manage project summaries, stack, dates, and links.", icon: FolderKanban },
+  { id: "skills", label: "Skills", title: "Skills", description: "Capabilities shown throughout the portfolio.", icon: Sparkles },
+  { id: "education", label: "Education", title: "Education", description: "Academic programs, institutions, and details.", icon: GraduationCap },
+  { id: "certificates", label: "Certificates", title: "Certificates", description: "Credentials and their verification links.", icon: Award },
+  { id: "achievements", label: "Achievements", title: "Achievements", description: "Professional and academic milestones.", icon: CheckCircle2 },
+  { id: "writing", label: "Writing", title: "Writing", description: "Blog previews, reading labels, and published links.", icon: FileText },
+  { id: "contact-settings", label: "Contact", title: "Contact", description: "Email and résumé settings for public actions.", icon: Mail },
+];
+
+function sectionFromHash(): AdminSectionId {
+  if (typeof window === "undefined") return "dashboard";
+  const value = window.location.hash.slice(1) as AdminSectionId;
+  return ADMIN_SECTIONS.some((section) => section.id === value) ? value : "dashboard";
+}
 
 function moveItem<T>(items: T[], index: number, direction: -1 | 1) {
   const target = index + direction;
@@ -19,17 +46,52 @@ function moveItem<T>(items: T[], index: number, direction: -1 | 1) {
 export function AdminEditor({ adminEmail }: { adminEmail: string }) {
   const { content, saveContent, hydrated, databaseConnected } = usePortfolio();
   const [draft, setDraft] = useState<PortfolioContent>(content);
+  const [savedJson, setSavedJson] = useState(() => JSON.stringify(content));
+  const [activeSection, setActiveSection] = useState<AdminSectionId>("dashboard");
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setDraft(content), 0);
+    const timer = window.setTimeout(() => {
+      setDraft(content);
+      setSavedJson(JSON.stringify(content));
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [content]);
 
-  if (!hydrated) return <main className="admin-loading" aria-live="polite">Loading portfolio editor…</main>;
+  useEffect(() => {
+    const sync = () => setActiveSection(sectionFromHash());
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
 
-  const save = async () => {
+  const draftJson = useMemo(() => JSON.stringify(draft), [draft]);
+  const savedContent = useMemo(() => JSON.parse(savedJson) as PortfolioContent, [savedJson]);
+  const dirty = draftJson !== savedJson;
+  const validation = useMemo(() => validatePortfolioContent(draft), [draft]);
+
+  const sectionDirty = (section: AdminSectionId) => {
+    if (section === "dashboard") return dirty;
+    if (section === "profile") {
+      return ["name", "title", "aboutHeading", "aboutCopy", "availability", "location"].some((key) => draft[key as keyof PortfolioContent] !== savedContent[key as keyof PortfolioContent]);
+    }
+    const keys: Partial<Record<AdminSectionId, keyof PortfolioContent>> = {
+      navigation: "menu", projects: "projects", skills: "skills", education: "education",
+      certificates: "certificates", achievements: "achievements", writing: "posts",
+    };
+    if (section === "contact-settings") return draft.email !== savedContent.email || draft.resumeUrl !== savedContent.resumeUrl;
+    const key = keys[section];
+    return key ? JSON.stringify(draft[key]) !== JSON.stringify(savedContent[key]) : false;
+  };
+
+  const go = (section: AdminSectionId) => {
+    setActiveSection(section);
+    window.history.replaceState(null, "", `#${section}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const save = useCallback(async () => {
     if (saving) return;
     const validation = validatePortfolioContent(draft);
     if (!validation.valid) {
@@ -40,41 +102,111 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
     setSaveMessage(databaseConnected ? "Saving to PostgreSQL…" : "Saving browser preview…");
     const result = await saveContent(draft);
     setSaveMessage(result.message);
+    if (result.ok) setSavedJson(JSON.stringify(draft));
     setSaving(false);
-  };
+  }, [draft, saveContent, saving, databaseConnected]);
+
+  useEffect(() => {
+    const handleSave = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void save();
+      }
+    };
+    window.addEventListener("keydown", handleSave);
+    return () => window.removeEventListener("keydown", handleSave);
+  }, [save]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  if (!hydrated) return <main className="admin-loading" aria-live="polite">Loading portfolio editor…</main>;
+
+  const current = ADMIN_SECTIONS.find((section) => section.id === activeSection) ?? ADMIN_SECTIONS[0];
+  const incompleteProjects = draft.projects.filter((project) => !project.href).length;
+  const healthChecks = [
+    !validation.valid ? { label: validation.error, section: "profile" as AdminSectionId } : null,
+    !draft.email ? { label: "Add an email address to activate the contact form.", section: "contact-settings" as AdminSectionId } : null,
+    !draft.resumeUrl ? { label: "Add a résumé link for recruiters and clients.", section: "contact-settings" as AdminSectionId } : null,
+    incompleteProjects ? { label: `${incompleteProjects} project${incompleteProjects === 1 ? " has" : "s have"} no live link yet.`, section: "projects" as AdminSectionId } : null,
+    draft.achievements.length === 0 ? { label: "No achievements are currently published.", section: "achievements" as AdminSectionId } : null,
+  ].filter((item): item is { label: string; section: AdminSectionId } => Boolean(item));
 
   return (
-    <main className="admin-page">
-      <header className="admin-header">
-        <div>
-          <p>PORTFOLIO ADMIN</p>
-          <h1>Content settings</h1>
-        </div>
-        <div className="admin-header-actions">
-          <span className="admin-identity">{adminEmail} · 2FA verified</span>
-          <Link href="/"><ArrowLeft size={16} /> View portfolio</Link>
-          <button onClick={() => void save()} disabled={saving}><Save size={16} /> {saving ? "Saving…" : "Save changes"}</button>
+    <main className="admin-studio">
+      <aside className="admin-studio-sidebar" aria-label="Portfolio administration">
+        <button className="admin-studio-brand" type="button" onClick={() => go("dashboard")}>
+          <LogoMark title="Rod logo" />
+          <span><strong>Portfolio admin</strong><small>ROD IAN PASUBILLO</small></span>
+        </button>
+        <nav aria-label="Admin sections">
+          {ADMIN_SECTIONS.map((section) => {
+            const Icon = section.icon;
+            return (
+              <button className={activeSection === section.id ? "is-active" : ""} type="button" onClick={() => go(section.id)} aria-current={activeSection === section.id ? "page" : undefined} key={section.id}>
+                <Icon aria-hidden="true" /><span>{section.label}</span>
+                {sectionDirty(section.id) && section.id !== "dashboard" && <i aria-label="Unsaved changes" />}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="admin-studio-account">
+          <Link href="/" target="_blank"><ExternalLink aria-hidden="true" /> View live portfolio</Link>
+          <span><ShieldCheck aria-hidden="true" /><span><strong>2FA verified</strong><small>{adminEmail}</small></span></span>
           <AdminLogoutButton />
         </div>
-      </header>
+      </aside>
 
-      <div className={`storage-banner ${databaseConnected ? "is-connected" : "is-local"}`} role="status">
-        {databaseConnected ? <Database aria-hidden="true" /> : <HardDrive aria-hidden="true" />}
-        <div>
-          <strong>{databaseConnected ? "PostgreSQL connected" : "Browser preview mode"}</strong>
-          <p>{databaseConnected ? "Published changes are shared across devices." : "Drafts stay in this admin browser. Connect PostgreSQL before publishing them to the public site."}</p>
-        </div>
-      </div>
+      <div className="admin-studio-workspace">
+        <header className="admin-studio-topbar">
+          <div><h1>{current.title}</h1><p>{current.description}</p></div>
+          <div className="admin-studio-save-state">
+            <span className={dirty ? "is-dirty" : "is-saved"}><i />{saving ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}</span>
+            {dirty && <button className="admin-discard" type="button" onClick={() => { if (window.confirm("Discard all unsaved changes?")) { setDraft(JSON.parse(savedJson) as PortfolioContent); setSaveMessage("Changes discarded."); } }}><RotateCcw aria-hidden="true" /> Discard</button>}
+            <button className="admin-save" type="button" onClick={() => void save()} disabled={saving || !dirty}><Save aria-hidden="true" /> {saving ? "Saving" : "Save"}<kbd>Ctrl S</kbd></button>
+          </div>
+        </header>
 
-      <div className="admin-layout">
-        <aside aria-label="Content sections">
-          <a href="#profile">Profile</a><a href="#navigation">Navigation</a><a href="#projects">Projects</a>
-          <a href="#skills">Skills</a><a href="#education">Education</a><a href="#certificates">Certificates</a>
-          <a href="#achievements">Achievements</a><a href="#writing">Writing</a><a href="#contact-settings">Contact</a>
-        </aside>
+        <nav className="admin-studio-mobile-nav" aria-label="Admin sections">
+          {ADMIN_SECTIONS.map((section) => <button className={activeSection === section.id ? "is-active" : ""} type="button" onClick={() => go(section.id)} key={`mobile-${section.id}`}>{section.label}</button>)}
+        </nav>
 
-        <div className="admin-sections">
-          <section id="profile">
+        <div className="admin-studio-content">
+          {activeSection === "dashboard" && (
+            <section className="admin-dashboard" aria-labelledby="dashboard-title">
+              <h2 id="dashboard-title" className="sr-only">Portfolio dashboard</h2>
+              <div className={`storage-banner ${databaseConnected ? "is-connected" : "is-local"}`} role="status">
+                {databaseConnected ? <Database aria-hidden="true" /> : <HardDrive aria-hidden="true" />}
+                <div><strong>{databaseConnected ? "PostgreSQL connected" : "Browser preview mode"}</strong><p>{databaseConnected ? "Secure publishing, audit logging, and cross-device content are active." : "Connect PostgreSQL before publishing changes."}</p></div>
+              </div>
+              <div className="admin-dashboard-stats">
+                <button type="button" onClick={() => go("projects")}><FolderKanban aria-hidden="true" /><strong>{draft.projects.length}</strong><span>Projects</span></button>
+                <button type="button" onClick={() => go("skills")}><Sparkles aria-hidden="true" /><strong>{draft.skills.length}</strong><span>Skills</span></button>
+                <button type="button" onClick={() => go("education")}><GraduationCap aria-hidden="true" /><strong>{draft.education.length}</strong><span>Education</span></button>
+                <button type="button" onClick={() => go("certificates")}><Award aria-hidden="true" /><strong>{draft.certificates.length}</strong><span>Certificates</span></button>
+              </div>
+              <div className="admin-dashboard-grid">
+                <section className="admin-health">
+                  <div><h3>Content health</h3><span>{healthChecks.length ? `${healthChecks.length} to review` : "All good"}</span></div>
+                  {healthChecks.length ? <ul>{healthChecks.map((check) => <li key={check.label}><button type="button" onClick={() => go(check.section)}><AlertCircle aria-hidden="true" /><span>{check.label}</span><ExternalLink aria-hidden="true" /></button></li>)}</ul> : <p><CheckCircle2 aria-hidden="true" /> Your portfolio content is ready to publish.</p>}
+                </section>
+                <section className="admin-quick-actions">
+                  <h3>Quick actions</h3>
+                  <button type="button" onClick={() => { setDraft({ ...draft, projects: [{ id: crypto.randomUUID(), title: "New project", description: "Describe the problem, your work, and the outcome.", href: "", category: "WEB DEVELOPMENT", year: String(new Date().getFullYear()), stack: "NEXT.JS · TYPESCRIPT" }, ...draft.projects] }); go("projects"); }}>Add a project <Plus aria-hidden="true" /></button>
+                  <button type="button" onClick={() => go("profile")}>Edit profile and introduction <UserRound aria-hidden="true" /></button>
+                  <button type="button" onClick={() => go("writing")}>Manage writing <BookOpen aria-hidden="true" /></button>
+                  <Link href="/" target="_blank">View live portfolio <ExternalLink aria-hidden="true" /></Link>
+                </section>
+              </div>
+            </section>
+          )}
+
+          <div className="admin-sections">
+          {activeSection === "profile" && <section id="profile">
             <div className="admin-section-title"><span>Profile</span><p>Core public identity and introduction.</p></div>
             <div className="field-grid">
               <label>Name<input maxLength={120} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
@@ -84,9 +216,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               <label className="wide">Availability label<input maxLength={120} value={draft.availability} onChange={(e) => setDraft({ ...draft, availability: e.target.value })} /></label>
               <label className="wide">Location label<input maxLength={120} value={draft.location} onChange={(e) => setDraft({ ...draft, location: e.target.value })} /></label>
             </div>
-          </section>
+          </section>}
 
-          <section id="navigation">
+          {activeSection === "navigation" && <section id="navigation">
             <div className="admin-section-title"><span>Navigation</span><p>Add, rename, reorder, or remove public menu items.</p></div>
             <div className="repeat-list">
               {draft.menu.map((item, index) => (
@@ -103,9 +235,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               ))}
               <button className="add-row" onClick={() => setDraft({ ...draft, menu: [...draft.menu, { id: crypto.randomUUID(), label: "NEW ITEM", href: "#contact" }] })}><Plus size={16} /> Add menu item</button>
             </div>
-          </section>
+          </section>}
 
-          <section id="projects">
+          {activeSection === "projects" && <section id="projects">
             <div className="admin-section-title"><span>Projects</span><p>Add real links when a case study or live project is ready.</p></div>
             {draft.projects.length === 0 && <p className="admin-empty">No projects yet. Add a project to create the first case-study card.</p>}
             {draft.projects.map((project) => (
@@ -120,9 +252,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               </div>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, projects: [...draft.projects, { id: crypto.randomUUID(), title: "New project", description: "Describe the problem, your work, and the outcome.", href: "", category: "WEB DEVELOPMENT", year: String(new Date().getFullYear()), stack: "NEXT.JS · TYPESCRIPT" }] })}><Plus size={16} /> Add project</button>
-          </section>
+          </section>}
 
-          <section id="skills">
+          {activeSection === "skills" && <section id="skills">
             <div className="admin-section-title"><span>Skills</span><p>Manage the capabilities shown on the public portfolio.</p></div>
             {draft.skills.map((skill) => (
               <div className="field-grid nested" key={skill.id}>
@@ -132,9 +264,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               </div>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, skills: [...draft.skills, { id: crypto.randomUUID(), name: "New skill", detail: "Describe the capability and how you apply it." }] })}><Plus size={16} /> Add skill</button>
-          </section>
+          </section>}
 
-          <section id="education">
+          {activeSection === "education" && <section id="education">
             <div className="admin-section-title"><span>Education</span><p>Add academic programs, schools, and relevant details.</p></div>
             {draft.education.map((entry) => (
               <div className="field-grid nested" key={entry.id}>
@@ -146,9 +278,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               </div>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, education: [...draft.education, { id: crypto.randomUUID(), program: "New program", school: "Institution", period: "YEAR — YEAR", detail: "Add relevant academic details." }] })}><Plus size={16} /> Add education</button>
-          </section>
+          </section>}
 
-          <section id="certificates">
+          {activeSection === "certificates" && <section id="certificates">
             <div className="admin-section-title"><span>Certificates</span><p>Publish credentials with an optional verification link.</p></div>
             {draft.certificates.map((certificate) => (
               <div className="field-grid nested" key={certificate.id}>
@@ -160,9 +292,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               </div>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, certificates: [...draft.certificates, { id: crypto.randomUUID(), title: "New certificate", issuer: "Issuing organization", year: String(new Date().getFullYear()), href: "" }] })}><Plus size={16} /> Add certificate</button>
-          </section>
+          </section>}
 
-          <section id="achievements">
+          {activeSection === "achievements" && <section id="achievements">
             <div className="admin-section-title"><span>Achievements</span><p>Optional milestones appear only after you add factual content.</p></div>
             {draft.achievements.length === 0 && <p className="admin-empty">No achievements published. Nothing is shown on the public site.</p>}
             {draft.achievements.map((achievement) => (
@@ -174,9 +306,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               </div>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, achievements: [...draft.achievements, { id: crypto.randomUUID(), title: "", detail: "", year: String(new Date().getFullYear()) }] })}><Plus size={16} /> Add achievement</button>
-          </section>
+          </section>}
 
-          <section id="writing">
+          {activeSection === "writing" && <section id="writing">
             <div className="admin-section-title"><span>Writing</span><p>Manage article previews and their published links.</p></div>
             {draft.posts.length === 0 && <p className="admin-empty">No writing entries yet.</p>}
             {draft.posts.map((post) => (
@@ -189,22 +321,23 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
               </div>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, posts: [...draft.posts, { id: crypto.randomUUID(), title: "New article", excerpt: "Add a concise preview of the article.", href: "", date: "5 MIN READ" }] })}><Plus size={16} /> Add article</button>
-          </section>
+          </section>}
 
-          <section id="contact-settings">
+          {activeSection === "contact-settings" && <section id="contact-settings">
             <div className="admin-section-title"><span>Contact</span><p>These values activate the public contact and résumé actions.</p></div>
             <div className="field-grid">
               <label>Email address<input type="email" maxLength={254} value={draft.email} placeholder="you@example.com" onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
               <label>Résumé URL<input maxLength={300} value={draft.resumeUrl} placeholder="/resume.pdf or https://…" onChange={(e) => setDraft({ ...draft, resumeUrl: e.target.value })} /></label>
             </div>
-          </section>
+          </section>}
 
-          <div className="admin-footer-actions">
-            <button className="reset" onClick={() => { setDraft(defaultContent); setSaveMessage("Defaults loaded as an unsaved draft."); }}><RotateCcw size={16} /> Load defaults</button>
-            <button onClick={() => void save()} disabled={saving}><Save size={16} /> {saving ? "Saving…" : databaseConnected ? "Publish changes" : "Save browser draft"}</button>
-            {saveMessage && <span role="status" aria-live="polite">{saveMessage}</span>}
-          </div>
+          {activeSection !== "dashboard" && <div className="admin-footer-actions">
+            <button className="reset" type="button" onClick={() => { setDraft(defaultContent); setSaveMessage("Defaults loaded as an unsaved draft."); }}><RotateCcw size={16} /> Load defaults</button>
+            <button type="button" onClick={() => void save()} disabled={saving || !dirty}><Save size={16} /> {saving ? "Saving…" : databaseConnected ? "Publish changes" : "Save browser draft"}</button>
+          </div>}
         </div>
+        {saveMessage && <div className="admin-toast" role="status" aria-live="polite"><CheckCircle2 aria-hidden="true" /><span>{saveMessage}</span><button type="button" onClick={() => setSaveMessage("")} aria-label="Dismiss notification">×</button></div>}
+      </div>
       </div>
     </main>
   );
