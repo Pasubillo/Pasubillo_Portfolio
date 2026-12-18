@@ -43,6 +43,7 @@ export const defaultContent: PortfolioContent = {
   email: "",
   resumeUrl: "",
   menu: [
+    { id: "about", label: "ABOUT", href: "#top" },
     { id: "projects", label: "PROJECTS", href: "#projects" },
     { id: "skills", label: "SKILLS", href: "#skills" },
     { id: "education", label: "EDUCATION", href: "#education" },

@@ -11,8 +11,10 @@ export function ScrollRevealController() {
     let sectionObserver: IntersectionObserver | null = null;
     let frame = 0;
     let scrollFrame = 0;
+    let lastScrollY = window.scrollY;
+    let scrollNavVisible = false;
 
-    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>(".classic-header nav a[href^='#']"));
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>(".classic-shell nav a[href^='#']"));
     const setActiveLink = (id: string) => {
       navLinks.forEach((link) => {
         const active = link.hash === `#${id}`;
@@ -24,10 +26,19 @@ export function ScrollRevealController() {
 
     const updateScrollProgress = () => {
       scrollFrame = 0;
+      const currentScrollY = window.scrollY;
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      const progress = scrollable > 0 ? Math.min(1, Math.max(0, currentScrollY / scrollable)) : 0;
       root.style.setProperty("--scroll-progress", String(progress));
-      root.dataset.backToTopVisible = String(window.scrollY > window.innerHeight * 0.75);
+      root.dataset.backToTopVisible = String(currentScrollY > window.innerHeight * 0.75);
+      if (currentScrollY < window.innerHeight * 0.7) setActiveLink("top");
+
+      const beyondHeroIntro = currentScrollY > Math.max(280, window.innerHeight * 0.55);
+      if (!beyondHeroIntro) scrollNavVisible = false;
+      else if (currentScrollY < lastScrollY - 1) scrollNavVisible = true;
+      else if (currentScrollY > lastScrollY + 1) scrollNavVisible = false;
+      root.dataset.scrollNavVisible = String(scrollNavVisible);
+      lastScrollY = currentScrollY;
     };
 
     const handleScroll = () => {
@@ -58,8 +69,9 @@ export function ScrollRevealController() {
         elements.forEach((element) => observer?.observe(element));
       });
 
-      const sections = navLinks
-        .map((link) => document.getElementById(link.hash.slice(1)))
+      const sectionIds = Array.from(new Set(navLinks.map((link) => link.hash.slice(1))));
+      const sections = sectionIds
+        .map((id) => document.getElementById(id))
         .filter((section): section is HTMLElement => Boolean(section));
       sectionObserver = new IntersectionObserver((entries) => {
         const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -89,6 +101,7 @@ export function ScrollRevealController() {
       reducedMotion.removeEventListener("change", handlePreferenceChange);
       root.removeAttribute("data-reveal-ready");
       root.removeAttribute("data-back-to-top-visible");
+      root.removeAttribute("data-scroll-nav-visible");
       root.style.removeProperty("--scroll-progress");
     };
   }, []);

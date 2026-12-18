@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import process from "node:process";
 import pg from "pg";
 
@@ -12,12 +12,17 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const sql = await readFile(new URL("../database/001_portfolio_content.sql", import.meta.url), "utf8");
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
 try {
-  await pool.query(sql);
-  console.log("Portfolio database migration completed.");
+  const databaseDirectory = new URL("../database/", import.meta.url);
+  const migrations = (await readdir(databaseDirectory)).filter((file) => file.endsWith(".sql")).sort();
+  for (const migration of migrations) {
+    const sql = await readFile(new URL(migration, databaseDirectory), "utf8");
+    await pool.query(sql);
+    console.log(`Applied ${migration}`);
+  }
+  console.log("Portfolio database migrations completed.");
 } finally {
   await pool.end();
 }

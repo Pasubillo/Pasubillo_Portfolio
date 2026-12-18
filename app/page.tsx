@@ -36,6 +36,12 @@ export default async function HomePage() {
       <ScrollRevealController />
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <main id="main-content" className="classic-shell" aria-label="Rod Ian Pasubillo portfolio">
+        <header className="scroll-nav" aria-label="Current section navigation">
+          <a className="scroll-nav-brand" href="#top" aria-label={`${content.name}, back to top`}>{content.name.split(" ")[0]}</a>
+          <nav>
+            {content.menu.map((item) => <a href={item.href} key={`scroll-${item.id}`}>{item.label}</a>)}
+          </nav>
+        </header>
         <div className="classic-first-view">
         <header className="classic-header" aria-label="Primary navigation">
           <a className="r-header-brand" data-region="header-brand" href="#top">{content.name}</a>
@@ -43,7 +49,7 @@ export default async function HomePage() {
           <span className="r-header-role" data-region="header-role">{content.title}</span>
           <nav className="classic-dynamic-nav">
             {content.menu.map((item) => (
-              <a className={item.href === "#projects" ? "is-active" : ""} href={item.href} key={item.id} aria-current={item.href === "#projects" ? "page" : undefined}>{item.label}</a>
+              <a href={item.href} key={item.id}>{item.label}</a>
             ))}
           </nav>
           <span className="r-header-rule" data-region="header-rule" aria-hidden="true" />
