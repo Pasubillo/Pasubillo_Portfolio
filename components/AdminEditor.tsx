@@ -3,7 +3,7 @@
 import Link from "next/link";
 import {
   AlertCircle, ArrowDown, ArrowUp, Award, BookOpen, CheckCircle2, Database,
-  ExternalLink, FileText, FolderKanban, GraduationCap, HardDrive, LayoutDashboard,
+  ChevronDown, ExternalLink, FileText, FolderKanban, GraduationCap, HardDrive, LayoutDashboard,
   Mail, Menu, Plus, RotateCcw, Save, ShieldCheck, Sparkles, Trash2, UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -20,7 +20,7 @@ type AdminSectionId = "dashboard" | "profile" | "navigation" | "projects" | "ski
 const ADMIN_SECTIONS: { id: AdminSectionId; label: string; title: string; description: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Dashboard", title: "Dashboard", description: "Portfolio status, content health, and quick actions.", icon: LayoutDashboard },
   { id: "profile", label: "Profile", title: "Profile", description: "Public identity, introduction, and availability.", icon: UserRound },
-  { id: "navigation", label: "Navigation", title: "Navigation", description: "Add, rename, reorder, or remove menu items.", icon: Menu },
+  { id: "navigation", label: "Navigation", title: "Navigation", description: "Manage menu links and choose which appear on the portfolio.", icon: Menu },
   { id: "projects", label: "Projects", title: "Projects", description: "Manage project summaries, stack, dates, and links.", icon: FolderKanban },
   { id: "skills", label: "Skills", title: "Skills", description: "Capabilities shown throughout the portfolio.", icon: Sparkles },
   { id: "education", label: "Education", title: "Education", description: "Academic programs, institutions, and details.", icon: GraduationCap },
@@ -77,6 +77,9 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
     if (section === "profile") {
       return ["name", "title", "aboutHeading", "aboutCopy", "availability", "location", "portraitUrl", "siteLogoUrl"].some((key) => draft[key as keyof PortfolioContent] !== savedContent[key as keyof PortfolioContent]);
     }
+    if (section === "projects") return JSON.stringify(draft.projects) !== JSON.stringify(savedContent.projects) || draft.projectsHeading !== savedContent.projectsHeading || draft.projectsDescription !== savedContent.projectsDescription;
+    if (section === "skills") return JSON.stringify(draft.skills) !== JSON.stringify(savedContent.skills) || draft.skillsHeading !== savedContent.skillsHeading || draft.skillsDescription !== savedContent.skillsDescription;
+    if (section === "writing") return JSON.stringify(draft.posts) !== JSON.stringify(savedContent.posts) || draft.writingHeading !== savedContent.writingHeading || draft.writingDescription !== savedContent.writingDescription;
     const keys: Partial<Record<AdminSectionId, keyof PortfolioContent>> = {
       navigation: "menu", projects: "projects", skills: "skills", education: "education",
       certificates: "certificates", achievements: "achievements", writing: "posts",
@@ -89,7 +92,8 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
   const go = (section: AdminSectionId) => {
     setActiveSection(section);
     window.history.replaceState(null, "", `#${section}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    window.scrollTo({ top: 0, behavior });
   };
 
   const save = useCallback(async () => {
@@ -227,26 +231,39 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
             <div className="admin-section-title"><span>Navigation</span><p>Add, rename, reorder, or remove public menu items.</p></div>
             <div className="repeat-list">
               {draft.menu.map((item, index) => (
-                <div className="repeat-row" key={item.id}>
+                <div className="repeat-row navigation-row" key={item.id}>
                   <span>{index + 1}</span>
                   <input maxLength={120} aria-label={`Menu ${index + 1} label`} value={item.label} onChange={(e) => setDraft({ ...draft, menu: draft.menu.map((menuItem) => menuItem.id === item.id ? { ...menuItem, label: e.target.value } : menuItem) })} />
                   <input maxLength={300} aria-label={`Menu ${index + 1} link`} value={item.href} onChange={(e) => setDraft({ ...draft, menu: draft.menu.map((menuItem) => menuItem.id === item.id ? { ...menuItem, href: e.target.value } : menuItem) })} />
+                  <label className="nav-visibility">
+                    <input type="checkbox" checked={item.enabled !== false} aria-label={`Show ${item.label} in portfolio`} onChange={(e) => setDraft({ ...draft, menu: draft.menu.map((menuItem) => menuItem.id === item.id ? { ...menuItem, enabled: e.target.checked } : menuItem) })} />
+                    <span>Show</span>
+                  </label>
                   <div className="row-actions">
                     <button aria-label={`Move ${item.label} up`} disabled={index === 0} onClick={() => setDraft({ ...draft, menu: moveItem(draft.menu, index, -1) })}><ArrowUp size={16} /></button>
                     <button aria-label={`Move ${item.label} down`} disabled={index === draft.menu.length - 1} onClick={() => setDraft({ ...draft, menu: moveItem(draft.menu, index, 1) })}><ArrowDown size={16} /></button>
-                    <button aria-label={`Remove ${item.label}`} onClick={() => setDraft({ ...draft, menu: draft.menu.filter((menuItem) => menuItem.id !== item.id) })}><Trash2 size={16} /></button>
+                    {item.id !== "contact" && <button aria-label={`Remove ${item.label}`} onClick={() => setDraft({ ...draft, menu: draft.menu.filter((menuItem) => menuItem.id !== item.id) })}><Trash2 size={16} /></button>}
                   </div>
                 </div>
               ))}
-              <button className="add-row" onClick={() => setDraft({ ...draft, menu: [...draft.menu, { id: crypto.randomUUID(), label: "NEW ITEM", href: "#contact" }] })}><Plus size={16} /> Add menu item</button>
+              <button className="add-row" onClick={() => setDraft({ ...draft, menu: [...draft.menu, { id: crypto.randomUUID(), label: "NEW ITEM", href: "#top", enabled: true }] })}><Plus size={16} /> Add menu item</button>
             </div>
           </section>}
 
           {activeSection === "projects" && <section id="projects">
             <div className="admin-section-title"><span>Projects</span><p>Add real links when a case study or live project is ready.</p></div>
+            <div className="field-grid nested">
+              <label className="wide">Section heading<input maxLength={300} value={draft.projectsHeading} onChange={(e) => setDraft({ ...draft, projectsHeading: e.target.value })} /></label>
+              <label className="wide">Section description<textarea maxLength={2000} value={draft.projectsDescription} onChange={(e) => setDraft({ ...draft, projectsDescription: e.target.value })} /></label>
+            </div>
             {draft.projects.length === 0 && <p className="admin-empty">No projects yet. Add a project to create the first case-study card.</p>}
-            {draft.projects.map((project) => (
-              <div className="field-grid nested" key={project.id}>
+            {draft.projects.map((project, index) => (
+              <details className="admin-repeat-card" key={project.id} open={index === 0}>
+                <summary>
+                  <span>{project.title || "Untitled project"}</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <div className="field-grid">
                 <div className="admin-media-grid wide">
                   <AdminMediaUpload label="Project cover" hint="A wide screenshot or project visual for the selected-work preview." value={project.imageUrl} previewFit="cover" onChange={(imageUrl) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, imageUrl } : item) })} />
                   <AdminMediaUpload label="Project logo" hint="Optional client or product mark used in the full project list." value={project.logoUrl} onChange={(logoUrl) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, logoUrl } : item) })} />
@@ -258,42 +275,64 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                 <label className="wide">Technology stack<input maxLength={300} value={project.stack} onChange={(e) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, stack: e.target.value } : item) })} /></label>
                 <label className="wide">Project link <small>Optional. Leave blank to show an honest template state.</small><input maxLength={300} value={project.href} placeholder="https://…" onChange={(e) => setDraft({ ...draft, projects: draft.projects.map((item) => item.id === project.id ? { ...item, href: e.target.value } : item) })} /></label>
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, projects: draft.projects.filter((item) => item.id !== project.id) })}><Trash2 size={16} /> Remove project</button>
-              </div>
+                </div>
+              </details>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, projects: [...draft.projects, { id: crypto.randomUUID(), title: "New project", description: "Describe the problem, your work, and the outcome.", href: "", category: "WEB DEVELOPMENT", year: String(new Date().getFullYear()), stack: "NEXT.JS · TYPESCRIPT", imageUrl: "", logoUrl: "" }] })}><Plus size={16} /> Add project</button>
           </section>}
 
           {activeSection === "skills" && <section id="skills">
             <div className="admin-section-title"><span>Skills</span><p>Manage the capabilities shown on the public portfolio.</p></div>
-            {draft.skills.map((skill) => (
-              <div className="field-grid nested" key={skill.id}>
+            <div className="field-grid nested">
+              <label className="wide">Section heading<input maxLength={300} value={draft.skillsHeading} onChange={(e) => setDraft({ ...draft, skillsHeading: e.target.value })} /></label>
+              <label className="wide">Section description<textarea maxLength={2000} value={draft.skillsDescription} onChange={(e) => setDraft({ ...draft, skillsDescription: e.target.value })} /></label>
+            </div>
+            {draft.skills.map((skill, index) => (
+              <details className="admin-repeat-card" key={skill.id} open={index === 0}>
+                <summary>
+                  <span>{skill.name || "Untitled skill"}</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <div className="field-grid">
                 <label className="wide">Skill name<input maxLength={300} value={skill.name} onChange={(e) => setDraft({ ...draft, skills: draft.skills.map((item) => item.id === skill.id ? { ...item, name: e.target.value } : item) })} /></label>
                 <label className="wide">Description<textarea maxLength={2000} value={skill.detail} onChange={(e) => setDraft({ ...draft, skills: draft.skills.map((item) => item.id === skill.id ? { ...item, detail: e.target.value } : item) })} /></label>
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, skills: draft.skills.filter((item) => item.id !== skill.id) })}><Trash2 size={16} /> Remove skill</button>
-              </div>
+                </div>
+              </details>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, skills: [...draft.skills, { id: crypto.randomUUID(), name: "New skill", detail: "Describe the capability and how you apply it." }] })}><Plus size={16} /> Add skill</button>
           </section>}
 
           {activeSection === "education" && <section id="education">
             <div className="admin-section-title"><span>Education</span><p>Add academic programs, schools, and relevant details.</p></div>
-            {draft.education.map((entry) => (
-              <div className="field-grid nested" key={entry.id}>
+            {draft.education.map((entry, index) => (
+              <details className="admin-repeat-card" key={entry.id} open={index === 0}>
+                <summary>
+                  <span>{entry.program || "Untitled education"} — {entry.school || "Institution"}</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <div className="field-grid">
                 <div className="wide"><AdminMediaUpload label="Institution logo" hint="Optional school or university logo displayed with this education record." value={entry.logoUrl} onChange={(logoUrl) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, logoUrl } : item) })} /></div>
                 <label>Program or degree<input maxLength={300} value={entry.program} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, program: e.target.value } : item) })} /></label>
                 <label>Period<input maxLength={120} value={entry.period} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, period: e.target.value } : item) })} /></label>
                 <label className="wide">School or institution<input maxLength={300} value={entry.school} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, school: e.target.value } : item) })} /></label>
                 <label className="wide">Details<textarea maxLength={2000} value={entry.detail} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, detail: e.target.value } : item) })} /></label>
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, education: draft.education.filter((item) => item.id !== entry.id) })}><Trash2 size={16} /> Remove education entry</button>
-              </div>
+                </div>
+              </details>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, education: [...draft.education, { id: crypto.randomUUID(), program: "New program", school: "Institution", period: "YEAR — YEAR", detail: "Add relevant academic details.", logoUrl: "" }] })}><Plus size={16} /> Add education</button>
           </section>}
 
           {activeSection === "certificates" && <section id="certificates">
             <div className="admin-section-title"><span>Certificates</span><p>Publish credentials with an optional verification link.</p></div>
-            {draft.certificates.map((certificate) => (
-              <div className="field-grid nested" key={certificate.id}>
+            {draft.certificates.map((certificate, index) => (
+              <details className="admin-repeat-card" key={certificate.id} open={index === 0}>
+                <summary>
+                  <span>{certificate.title || "Untitled certificate"} — {certificate.issuer || "Issuer"}</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <div className="field-grid">
                 <div className="admin-media-grid wide">
                   <AdminMediaUpload label="Certificate image" hint="A readable credential preview or certificate scan." value={certificate.imageUrl} previewFit="cover" onChange={(imageUrl) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, imageUrl } : item) })} />
                   <AdminMediaUpload label="Credential badge" hint="Optional compact badge or issuer mark." value={certificate.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, badgeUrl } : item) })} />
@@ -303,7 +342,8 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                 <label>Year<input maxLength={120} value={certificate.year} onChange={(e) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, year: e.target.value } : item) })} /></label>
                 <label className="wide">Credential link <small>Optional.</small><input maxLength={300} value={certificate.href} placeholder="https://…" onChange={(e) => setDraft({ ...draft, certificates: draft.certificates.map((item) => item.id === certificate.id ? { ...item, href: e.target.value } : item) })} /></label>
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, certificates: draft.certificates.filter((item) => item.id !== certificate.id) })}><Trash2 size={16} /> Remove certificate</button>
-              </div>
+                </div>
+              </details>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, certificates: [...draft.certificates, { id: crypto.randomUUID(), title: "New certificate", issuer: "Issuing organization", year: String(new Date().getFullYear()), href: "", imageUrl: "", badgeUrl: "" }] })}><Plus size={16} /> Add certificate</button>
           </section>}
@@ -311,29 +351,45 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
           {activeSection === "achievements" && <section id="achievements">
             <div className="admin-section-title"><span>Achievements</span><p>Optional milestones appear only after you add factual content.</p></div>
             {draft.achievements.length === 0 && <p className="admin-empty">No achievements published. Nothing is shown on the public site.</p>}
-            {draft.achievements.map((achievement) => (
-              <div className="field-grid nested" key={achievement.id}>
+            {draft.achievements.map((achievement, index) => (
+              <details className="admin-repeat-card" key={achievement.id} open={index === 0}>
+                <summary>
+                  <span>{achievement.title || "Untitled achievement"} — {achievement.year || "Year"}</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <div className="field-grid">
                 <div className="wide"><AdminMediaUpload label="Achievement badge" hint="Optional award badge, seal, or recognition mark." value={achievement.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, badgeUrl } : item) })} /></div>
                 <label>Year<input maxLength={20} value={achievement.year} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, year: e.target.value } : item) })} /></label>
                 <label>Achievement title<input maxLength={300} value={achievement.title} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, title: e.target.value } : item) })} /></label>
                 <label className="wide">Details<textarea maxLength={2000} value={achievement.detail} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, detail: e.target.value } : item) })} /></label>
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, achievements: draft.achievements.filter((item) => item.id !== achievement.id) })}><Trash2 size={16} /> Remove achievement</button>
-              </div>
+                </div>
+              </details>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, achievements: [...draft.achievements, { id: crypto.randomUUID(), title: "", detail: "", year: String(new Date().getFullYear()), badgeUrl: "" }] })}><Plus size={16} /> Add achievement</button>
           </section>}
 
           {activeSection === "writing" && <section id="writing">
             <div className="admin-section-title"><span>Writing</span><p>Manage article previews and their published links.</p></div>
+            <div className="field-grid nested">
+              <label className="wide">Section heading<input maxLength={300} value={draft.writingHeading} onChange={(e) => setDraft({ ...draft, writingHeading: e.target.value })} /></label>
+              <label className="wide">Section description<textarea maxLength={2000} value={draft.writingDescription} onChange={(e) => setDraft({ ...draft, writingDescription: e.target.value })} /></label>
+            </div>
             {draft.posts.length === 0 && <p className="admin-empty">No writing entries yet.</p>}
-            {draft.posts.map((post) => (
-              <div className="field-grid nested" key={post.id}>
+            {draft.posts.map((post, index) => (
+              <details className="admin-repeat-card" key={post.id} open={index === 0}>
+                <summary>
+                  <span>{post.title || "Untitled article"} — {post.date || "Date"}</span>
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <div className="field-grid">
                 <label className="wide">Post title<input maxLength={300} value={post.title} onChange={(e) => setDraft({ ...draft, posts: draft.posts.map((item) => item.id === post.id ? { ...item, title: e.target.value } : item) })} /></label>
                 <label className="wide">Reading time or date<input maxLength={120} value={post.date} onChange={(e) => setDraft({ ...draft, posts: draft.posts.map((item) => item.id === post.id ? { ...item, date: e.target.value } : item) })} /></label>
                 <label className="wide">Excerpt<textarea maxLength={2000} value={post.excerpt} onChange={(e) => setDraft({ ...draft, posts: draft.posts.map((item) => item.id === post.id ? { ...item, excerpt: e.target.value } : item) })} /></label>
                 <label className="wide">Post link <small>Optional until the article is published.</small><input maxLength={300} value={post.href} placeholder="https://…" onChange={(e) => setDraft({ ...draft, posts: draft.posts.map((item) => item.id === post.id ? { ...item, href: e.target.value } : item) })} /></label>
                 <button className="add-row destructive" onClick={() => setDraft({ ...draft, posts: draft.posts.filter((item) => item.id !== post.id) })}><Trash2 size={16} /> Remove article</button>
-              </div>
+                </div>
+              </details>
             ))}
             <button className="add-row" onClick={() => setDraft({ ...draft, posts: [...draft.posts, { id: crypto.randomUUID(), title: "New article", excerpt: "Add a concise preview of the article.", href: "", date: "5 MIN READ" }] })}><Plus size={16} /> Add article</button>
           </section>}

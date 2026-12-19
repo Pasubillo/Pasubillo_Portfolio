@@ -1,4 +1,4 @@
-export type MenuItem = { id: string; label: string; href: string };
+export type MenuItem = { id: string; label: string; href: string; enabled: boolean };
 export type Project = {
   id: string;
   title: string;
@@ -21,6 +21,12 @@ export type PortfolioContent = {
   title: string;
   aboutHeading: string;
   aboutCopy: string;
+  projectsHeading: string;
+  projectsDescription: string;
+  skillsHeading: string;
+  skillsDescription: string;
+  writingHeading: string;
+  writingDescription: string;
   availability: string;
   location: string;
   email: string;
@@ -42,6 +48,15 @@ export const defaultContent: PortfolioContent = {
   aboutHeading: "I design and develop thoughtful web experiences",
   aboutCopy:
     "I am a freelance programmer focused on accessible, responsive websites and web applications. I care about thoughtful interfaces, dependable code, and making every screen feel effortless to use.",
+  projectsHeading: "Selected work, built with purpose.",
+  projectsDescription:
+    "Template case studies are ready to replace with live projects, outcomes, and links from the administration area.",
+  skillsHeading: "Clear thinking across the full web stack.",
+  skillsDescription:
+    "I am a freelance programmer focused on accessible, responsive websites and web applications. I care about thoughtful interfaces, dependable code, and making every screen feel effortless to use.",
+  writingHeading: "Notes on design and development.",
+  writingDescription:
+    "Practical observations from building useful products for the web.",
   availability: "Available for freelance and full-time opportunities",
   location: "BASED IN THE PHILIPPINES · WORKING WORLDWIDE",
   email: "",
@@ -49,13 +64,13 @@ export const defaultContent: PortfolioContent = {
   portraitUrl: "",
   siteLogoUrl: "",
   menu: [
-    { id: "about", label: "ABOUT", href: "#top" },
-    { id: "projects", label: "PROJECTS", href: "#projects" },
-    { id: "skills", label: "SKILLS", href: "#skills" },
-    { id: "education", label: "EDUCATION", href: "#education" },
-    { id: "certificates", label: "CERTIFICATES", href: "#certificates" },
-    { id: "blog", label: "BLOG", href: "#blog" },
-    { id: "contact", label: "CONTACT", href: "#contact" },
+    { id: "about", label: "ABOUT", href: "#top", enabled: true },
+    { id: "projects", label: "PROJECTS", href: "#projects", enabled: true },
+    { id: "skills", label: "SKILLS", href: "#skills", enabled: true },
+    { id: "education", label: "EDUCATION", href: "#education", enabled: true },
+    { id: "certificates", label: "CERTIFICATES", href: "#certificates", enabled: true },
+    { id: "blog", label: "BLOG", href: "#blog", enabled: true },
+    { id: "contact", label: "CONTACT", href: "#contact", enabled: true },
   ],
   projects: [
     {
@@ -130,10 +145,16 @@ export const defaultContent: PortfolioContent = {
 
 export function normalizePortfolioContent(value?: Partial<PortfolioContent> | null): PortfolioContent {
   if (!value) return defaultContent;
+  const menu = (Array.isArray(value.menu) ? value.menu : defaultContent.menu)
+    .map((item) => ({ ...item, enabled: item.enabled !== false }));
+  if (!menu.some((item) => item.id === "contact" || (item.label.trim().toLowerCase() === "contact" && item.href === "#contact"))) {
+    menu.push({ id: "contact", label: "CONTACT", href: "#contact", enabled: true });
+  }
+
   return {
     ...defaultContent,
     ...value,
-    menu: Array.isArray(value.menu) ? value.menu : defaultContent.menu,
+    menu,
     projects: Array.isArray(value.projects) ? value.projects.map((project, index) => ({
       ...defaultContent.projects[index % defaultContent.projects.length],
       ...project,

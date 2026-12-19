@@ -1,6 +1,7 @@
 import Image, { StaticImageData } from "next/image";
 import { ArrowRight, ArrowUp, Download, Mail } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
+import { CertificateCarousel } from "@/components/CertificateCarousel";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { ScrollRevealController } from "@/components/ScrollRevealController";
 import portraitPlate from "@/assets/plates/portrait.png";
@@ -41,11 +42,9 @@ export default async function HomePage() {
             <a className={`scroll-nav-brand${content.siteLogoUrl ? " has-logo" : ""}`} href="#top" aria-label={`${content.name}, back to top`}>
               {content.siteLogoUrl ? <Image src={content.siteLogoUrl} alt="" width={120} height={40} unoptimized /> : content.name}
             </a>
-            <span className="scroll-nav-divider" aria-hidden="true" />
-            <span className="scroll-nav-role">{content.title}</span>
           </div>
           <nav>
-            {content.menu.map((item) => <a href={item.href} key={`scroll-${item.id}`}>{item.label}</a>)}
+            {content.menu.filter((item) => item.enabled !== false).map((item) => <a href={item.href} key={`scroll-${item.id}`}>{item.label}</a>)}
           </nav>
         </header>
         <div id="top" className="classic-first-view">
@@ -53,10 +52,8 @@ export default async function HomePage() {
           <a className={`r-header-brand${content.siteLogoUrl ? " has-logo" : ""}`} data-region="header-brand" href="#top" aria-label={content.name}>
             {content.siteLogoUrl ? <Image src={content.siteLogoUrl} alt="" width={180} height={54} unoptimized /> : content.name}
           </a>
-          <span className="r-header-divider" data-region="header-divider" aria-hidden="true" />
-          <span className="r-header-role" data-region="header-role">{content.title}</span>
           <nav className="classic-dynamic-nav">
-            {content.menu.map((item) => (
+            {content.menu.filter((item) => item.enabled !== false).map((item) => (
               <a href={item.href} key={item.id}>{item.label}</a>
             ))}
           </nav>
@@ -81,15 +78,17 @@ export default async function HomePage() {
         </section>
 
         <section id="projects" className="classic-projects" aria-labelledby="projects-title">
-          <h2 id="projects-title" className="r-projects-title" data-region="projects-title">Selected Projects</h2>
-          <p className="r-projects-description" data-region="projects-description">Template previews, ready for real project work.</p>
-          <a className="r-projects-all" data-region="projects-all" href="#all-projects">View all projects <ArrowRight aria-hidden="true" /></a>
+          <div className="classic-projects-heading" data-reveal="casebook-heading">
+            <h2 id="projects-title" className="r-projects-title" data-region="projects-title">{content.projectsHeading}</h2>
+            <p className="r-projects-description" data-region="projects-description">{content.projectsDescription}</p>
+            <a className="r-projects-all" data-region="projects-all" href="#all-projects">View all projects <ArrowRight aria-hidden="true" /></a>
+          </div>
 
           {selectedProjects.map((project, index) => {
             const number = ["one", "two", "three"][index];
             const href = project.href || "#all-projects";
             return (
-              <article className={`r-project-${number}-card classic-project-card`} data-region={`project-${number}-card`} key={project.title}>
+              <article className={`r-project-${number}-card classic-project-card`} data-region={`project-${number}-card`} data-reveal="casebook-card" key={project.title}>
                 <figure className={`r-project-${number}-visual classic-project-visual`} data-region={`project-${number}-visual`}>
                   <Image className={project.imageUrl ? "uploaded-cover" : undefined} src={project.imageUrl || projectPlates[index] || projectOnePlate} alt={project.imageUrl ? `${project.title} project preview` : ""} sizes="13vw" unoptimized={Boolean(project.imageUrl)} />
                 </figure>
@@ -108,8 +107,8 @@ export default async function HomePage() {
         <section id="all-projects" className="portfolio-section projects-ledger" aria-labelledby="all-projects-title">
           <div className="section-intro" data-reveal="section-head">
             <div>
-              <h2 id="all-projects-title">Selected work, built with purpose.</h2>
-              <p>Template case studies are ready to replace with live projects, outcomes, and links from the administration area.</p>
+              <h2 id="all-projects-title">{content.projectsHeading}</h2>
+              <p>{content.projectsDescription}</p>
             </div>
           </div>
           <div className="ledger-list" data-reveal="ledger">
@@ -134,8 +133,8 @@ export default async function HomePage() {
         <section id="skills" className="portfolio-section skills-section" aria-labelledby="skills-title">
           <div className="section-intro" data-reveal="section-head">
             <div>
-              <h2 id="skills-title">Clear thinking across the full web stack.</h2>
-              <p>{content.aboutCopy}</p>
+              <h2 id="skills-title">{content.skillsHeading}</h2>
+              <p>{content.skillsDescription}</p>
             </div>
           </div>
           <div className="skill-grid" data-reveal="tile-grid">
@@ -165,18 +164,7 @@ export default async function HomePage() {
           </div>
           <div id="certificates" className="credentials-column" aria-labelledby="certificates-title" data-reveal="credential-stack">
             <h2 id="certificates-title">Certificates</h2>
-            <div className="credential-list">
-              {content.certificates.map((certificate) => (
-                <article key={certificate.id}>
-                  {(certificate.badgeUrl || certificate.imageUrl) && (
-                    <Image className={certificate.badgeUrl ? "credential-mark" : "credential-image"} src={certificate.badgeUrl || certificate.imageUrl} alt={`${certificate.title} ${certificate.badgeUrl ? "badge" : "certificate"}`} width={certificate.badgeUrl ? 72 : 320} height={certificate.badgeUrl ? 72 : 180} unoptimized />
-                  )}
-                  <div><span>{certificate.year}</span><h3>{certificate.title}</h3></div>
-                  <strong>{certificate.issuer}</strong>
-                  {certificate.href ? <a href={certificate.href}>View credential <ArrowRight aria-hidden="true" /></a> : <p>Verification link can be added in Admin.</p>}
-                </article>
-              ))}
-            </div>
+            <CertificateCarousel certificates={content.certificates} />
           </div>
         </section>
 
@@ -193,7 +181,7 @@ export default async function HomePage() {
 
         <section id="blog" className="portfolio-section writing-section" aria-labelledby="blog-title">
           <div className="section-intro" data-reveal="section-head">
-            <div><h2 id="blog-title">Notes on design and development.</h2><p>Practical observations from building useful products for the web.</p></div>
+            <div><h2 id="blog-title">{content.writingHeading}</h2><p>{content.writingDescription}</p></div>
           </div>
           <div className="post-grid" data-reveal="tile-grid">
             {content.posts.map((post, index) => (

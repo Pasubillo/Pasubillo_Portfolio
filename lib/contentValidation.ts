@@ -5,7 +5,7 @@ const LIMITS = {
   short: 120,
   medium: 300,
   long: 2_000,
-  menu: 12,
+  menu: 13,
   projects: 24,
   posts: 50,
   achievements: 30,
@@ -142,6 +142,20 @@ export function validatePortfolioContent(
     };
   }
 
+  if (
+    !validText(content.projectsHeading, LIMITS.medium) ||
+    !validText(content.projectsDescription, LIMITS.long) ||
+    !validText(content.skillsHeading, LIMITS.medium) ||
+    !validText(content.skillsDescription, LIMITS.long) ||
+    !validText(content.writingHeading, LIMITS.medium) ||
+    !validText(content.writingDescription, LIMITS.long)
+  ) {
+    return {
+      valid: false,
+      error: "Section headings or descriptions are missing or too long.",
+    };
+  }
+
   // ==================================================
   // 3. AVAILABILITY AND LOCATION
   // ==================================================
@@ -194,13 +208,14 @@ export function validatePortfolioContent(
         !isValidObject(item) ||
         !validText(item.id, LIMITS.short) ||
         !validText(item.label, LIMITS.short) ||
+        (item.enabled !== undefined && typeof item.enabled !== "boolean") ||
         !isSafeLink(item.href, false)
     )
   ) {
     return {
       valid: false,
       error:
-        "Navigation contains an invalid item or exceeds 12 items.",
+        "Navigation contains an invalid item or exceeds 13 items.",
     };
   }
 

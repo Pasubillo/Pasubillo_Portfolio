@@ -51,7 +51,7 @@ export function ScrollRevealController() {
     };
 
     const start = () => {
-      if (reducedMotion.matches) {
+      if (reducedMotion.matches || !("IntersectionObserver" in window)) {
         showEverything();
         return;
       }

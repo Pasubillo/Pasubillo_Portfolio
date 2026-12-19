@@ -48,7 +48,10 @@ export function AdminLoginForm({ configured }: { configured: boolean }) {
         <div className="admin-password-field">
           <input name="password" type={passwordVisible ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required disabled={!configured || submitting} />
           <button className="admin-password-toggle" type="button" aria-label={passwordVisible ? "Hide password" : "Show password"} aria-pressed={passwordVisible} onClick={() => setPasswordVisible((visible) => !visible)} disabled={!configured || submitting}>
-            {passwordVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            <span className="admin-password-icon" aria-hidden="true">
+              <Eye />
+              <EyeOff />
+            </span>
           </button>
         </div>
       </label>
