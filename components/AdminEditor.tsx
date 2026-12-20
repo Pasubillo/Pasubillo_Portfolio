@@ -281,7 +281,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
           </section>}
 
           {activeSection === "navigation" && <section id="navigation">
-            <div className="admin-section-title"><span>Navigation</span><p>Add, rename, reorder, or remove public menu items.</p></div>
+            <div className="admin-section-title"><span>Navigation</span><p>Add, rename, reorder, or remove public menu items. Portfolio sections follow this order.</p></div>
             <div className="repeat-list">
               {draft.menu.map((item, index) => (
                 <div className="repeat-row navigation-row" key={item.id}>

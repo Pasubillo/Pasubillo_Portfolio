@@ -737,6 +737,10 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
   .r-projects-description { grid-area: description; max-width: 76ch; }
   .r-projects-all { grid-area: action; margin-top: 6px; }
   .classic-projects > .classic-project-card { position: relative; inset: auto; left: auto; top: auto; width: auto; height: auto; min-height: 0; }
+  .classic-first-view { height: calc(100svh * 1.4872); min-height: 0; aspect-ratio: auto; margin-bottom: -48.72svh; }
+  .projects-feature-section .classic-projects { position: relative; inset: auto; display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: max-content auto; padding: 0; }
+  .projects-feature-section .classic-project-card { position: relative; inset: auto; width: auto; height: auto; min-height: 220px; aspect-ratio: 1.75; }
+  .projects-feature-section .classic-project-card :is(figure, h3, p, a) { position: absolute; }
 }
 
 @media (min-width: 901px) and (min-aspect-ratio: 4 / 3) {
@@ -1009,6 +1013,8 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
   .r-hero-bottom-rule { display: none; }
 
   .classic-projects { display: grid; gap: 14px; padding-block: 54px 72px; border-top: 1px solid #cbd0d7; }
+  .projects-feature-section .classic-projects { padding: 0; border-top: 0; }
+  .projects-feature-section .classic-project-card :is(figure, h3, p, a) { position: relative; }
   .classic-projects-heading { position: relative; inset: auto; display: grid; grid-template-columns: 1fr; grid-template-areas: "title" "description" "action"; gap: 12px; }
   .r-projects-title { font-size: 34px; }
   .r-projects-description { margin: 0 !important; color: #5b5e63; font-size: 16px; line-height: 1.45; white-space: normal; }
