@@ -363,13 +363,15 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                   <span>{entry.program || "Untitled education"} — {entry.school || "Institution"}</span>
                   <ChevronDown aria-hidden="true" />
                 </summary>
-                <div className="field-grid">
-                <div className="admin-media-grid wide"><AdminMediaUpload label="Institution logo" hint="Optional school or university logo displayed with this education record." value={entry.logoUrl} onChange={(logoUrl) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, logoUrl } : item) })} /></div>
-                <label>Program or degree<input maxLength={300} value={entry.program} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, program: e.target.value } : item) })} /></label>
-                <label>Period<input maxLength={120} value={entry.period} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, period: e.target.value } : item) })} /></label>
-                <label className="wide">School or institution<input maxLength={300} value={entry.school} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, school: e.target.value } : item) })} /></label>
-                <label className="wide">Details<textarea maxLength={2000} value={entry.detail} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, detail: e.target.value } : item) })} /></label>
-                <button className="add-row destructive" onClick={() => setDraft({ ...draft, education: draft.education.filter((item) => item.id !== entry.id) })}><Trash2 size={16} /> Remove education entry</button>
+                <div className="admin-media-editor-grid education-editor-grid">
+                  <AdminMediaUpload label="Institution logo" hint="Optional school or university logo displayed with this education record." value={entry.logoUrl} previewFit="cover" onChange={(logoUrl) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, logoUrl } : item) })} />
+                  <div className="field-grid admin-media-editor-fields">
+                    <label>Program or degree<input maxLength={300} value={entry.program} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, program: e.target.value } : item) })} /></label>
+                    <label>Period<input maxLength={120} value={entry.period} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, period: e.target.value } : item) })} /></label>
+                    <label className="wide">School or institution<input maxLength={300} value={entry.school} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, school: e.target.value } : item) })} /></label>
+                    <label className="wide">Details<textarea maxLength={2000} value={entry.detail} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, detail: e.target.value } : item) })} /></label>
+                    <button className="add-row destructive wide" onClick={() => setDraft({ ...draft, education: draft.education.filter((item) => item.id !== entry.id) })}><Trash2 size={16} /> Remove education entry</button>
+                  </div>
                 </div>
               </details>
             ))}
@@ -409,12 +411,14 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                   <span>{achievement.title || "Untitled achievement"} — {achievement.year || "Year"}</span>
                   <ChevronDown aria-hidden="true" />
                 </summary>
-                <div className="field-grid">
-                <div className="admin-media-grid wide"><AdminMediaUpload label="Achievement badge" hint="Optional award badge, seal, or recognition mark." value={achievement.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, badgeUrl } : item) })} /></div>
-                <label>Year<input maxLength={20} value={achievement.year} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, year: e.target.value } : item) })} /></label>
-                <label>Achievement title<input maxLength={300} value={achievement.title} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, title: e.target.value } : item) })} /></label>
-                <label className="wide">Details<textarea maxLength={2000} value={achievement.detail} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, detail: e.target.value } : item) })} /></label>
-                <button className="add-row destructive" onClick={() => setDraft({ ...draft, achievements: draft.achievements.filter((item) => item.id !== achievement.id) })}><Trash2 size={16} /> Remove achievement</button>
+                <div className="admin-media-editor-grid">
+                  <AdminMediaUpload label="Achievement badge" hint="Optional award badge, seal, or recognition mark." value={achievement.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, badgeUrl } : item) })} />
+                  <div className="field-grid admin-media-editor-fields">
+                    <label>Year<input maxLength={20} value={achievement.year} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, year: e.target.value } : item) })} /></label>
+                    <label>Achievement title<input maxLength={300} value={achievement.title} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, title: e.target.value } : item) })} /></label>
+                    <label className="wide">Details<textarea maxLength={2000} value={achievement.detail} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, detail: e.target.value } : item) })} /></label>
+                    <button className="add-row destructive wide" onClick={() => setDraft({ ...draft, achievements: draft.achievements.filter((item) => item.id !== achievement.id) })}><Trash2 size={16} /> Remove achievement</button>
+                  </div>
                 </div>
               </details>
             ))}
