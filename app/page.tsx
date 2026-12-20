@@ -30,6 +30,26 @@ export default async function HomePage() {
   const contactHref = content.email ? `mailto:${content.email}` : "#contact";
   const [titleLineOne, ...titleRest] = content.title.split(" & ");
   const titleLineTwo = titleRest.length ? titleRest.join(" & ") : "PROGRAMMER";
+  const hasProjects = content.projects.length > 0;
+  const hasSkills = content.skills.length > 0;
+  const hasEducation = content.education.length > 0;
+  const hasCertificates = content.certificates.length > 0;
+  const hasAchievements = content.achievements.length > 0;
+  const hasPosts = content.posts.length > 0;
+  const availableSections: Record<string, boolean> = {
+    projects: hasProjects,
+    "all-projects": hasProjects,
+    skills: hasSkills,
+    education: hasEducation,
+    certificates: hasCertificates,
+    achievements: hasAchievements,
+    blog: hasPosts,
+  };
+  const publicMenu = content.menu.filter((item) => {
+    if (item.enabled === false) return false;
+    const sectionId = item.href.startsWith("#") ? item.href.slice(1) : "";
+    return availableSections[sectionId] !== false;
+  });
   const selectedProjects = content.projects.slice(0, 3);
 
   return (
@@ -45,20 +65,20 @@ export default async function HomePage() {
             </a>
           </div>
           <nav>
-            {content.menu.filter((item) => item.enabled !== false).map((item) => <a href={item.href} key={`scroll-${item.id}`}>{item.label}</a>)}
+            {publicMenu.map((item) => <a href={item.href} key={`scroll-${item.id}`}>{item.label}</a>)}
           </nav>
         </header>
-        <div id="top" className="classic-first-view">
+        <div id="top" className={`classic-first-view${hasProjects ? "" : " without-projects"}`}>
         <header className="classic-header" aria-label="Primary navigation">
           <a className={`r-header-brand${content.siteLogoUrl ? " has-logo" : ""}`} data-region="header-brand" href="#top" aria-label={content.name}>
             {content.siteLogoUrl ? <Image src={content.siteLogoUrl} alt="" width={180} height={54} unoptimized /> : content.name}
           </a>
           <nav className="classic-dynamic-nav">
-            {content.menu.filter((item) => item.enabled !== false).map((item) => (
+            {publicMenu.map((item) => (
               <a href={item.href} key={item.id}>{item.label}</a>
             ))}
           </nav>
-          <ClassicMobileMenu menu={content.menu} />
+          <ClassicMobileMenu menu={publicMenu} />
           <span className="r-header-rule" data-region="header-rule" aria-hidden="true" />
         </header>
 
@@ -67,9 +87,11 @@ export default async function HomePage() {
           <span className="r-hero-accent" data-region="hero-accent" aria-hidden="true" />
           <p className="r-hero-headline" data-region="hero-headline">{content.aboutHeading}</p>
           <p className="r-hero-availability" data-region="hero-availability">{content.availability}</p>
-          <a className="r-view-projects classic-primary-action" data-region="view-projects" href="#projects">
-            <span>View projects</span><ArrowRight aria-hidden="true" />
-          </a>
+          {hasProjects && (
+            <a className="r-view-projects classic-primary-action" data-region="view-projects" href="#projects">
+              <span>View projects</span><ArrowRight aria-hidden="true" />
+            </a>
+          )}
           <a className="r-contact-button classic-secondary-action" data-region="contact-button" href={contactHref}>
             <span>Contact me</span><Mail aria-hidden="true" />
           </a>
@@ -79,7 +101,7 @@ export default async function HomePage() {
           <span className="r-hero-bottom-rule" data-region="hero-bottom-rule" aria-hidden="true" />
         </section>
 
-        <section id="projects" className="classic-projects" aria-labelledby="projects-title">
+        {hasProjects && <section id="projects" className="classic-projects" aria-labelledby="projects-title">
           <div className="classic-projects-heading" data-reveal="casebook-heading">
             <h2 id="projects-title" className="r-projects-title" data-region="projects-title">{content.projectsHeading}</h2>
             <p className="r-projects-description" data-region="projects-description">{content.projectsDescription}</p>
@@ -104,9 +126,9 @@ export default async function HomePage() {
               </article>
             );
           })}
-        </section>
+        </section>}
         </div>
-        <section id="all-projects" className="portfolio-section projects-ledger" aria-label="All projects">
+        {hasProjects && <section id="all-projects" className="portfolio-section projects-ledger" aria-label="All projects">
           <div className="ledger-list" data-reveal="ledger">
             {content.projects.map((project, index) => (
               <article className="ledger-row" key={project.id}>
@@ -124,9 +146,9 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
-        </section>
+        </section>}
 
-        <section id="skills" className="portfolio-section skills-section" aria-labelledby="skills-title">
+        {hasSkills && <section id="skills" className="portfolio-section skills-section" aria-labelledby="skills-title">
           <div className="section-intro" data-reveal="section-head">
             <div>
               <h2 id="skills-title">{content.skillsHeading}</h2>
@@ -142,9 +164,9 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
-        </section>
+        </section>}
 
-        <section id="education" className="portfolio-section education-section" aria-labelledby="education-title">
+        {hasEducation && <section id="education" className="portfolio-section education-section" aria-labelledby="education-title">
           <div className="credentials-column" data-reveal="credential-stack">
             <h2 id="education-title">Education</h2>
             <div className="credential-list">
@@ -158,16 +180,16 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
-        <section id="certificates" className="portfolio-section certificates-section" aria-labelledby="certificates-title">
+        {hasCertificates && <section id="certificates" className="portfolio-section certificates-section" aria-labelledby="certificates-title">
           <div className="credentials-column" data-reveal="credential-stack">
             <h2 id="certificates-title">Certificates</h2>
             <CertificateCarousel certificates={content.certificates} />
           </div>
-        </section>
+        </section>}
 
-        {content.achievements.length > 0 && (
+        {hasAchievements && (
           <section className="portfolio-section achievements-section" aria-labelledby="achievements-title">
             <div className="section-intro" data-reveal="section-head">
               <div><h2 id="achievements-title">Milestones</h2><p>Selected professional and academic achievements.</p></div>
@@ -178,7 +200,7 @@ export default async function HomePage() {
           </section>
         )}
 
-        <section id="blog" className="portfolio-section writing-section" aria-label="Blog posts">
+        {hasPosts && <section id="blog" className="portfolio-section writing-section" aria-label="Blog posts">
           <div className="post-grid" data-reveal="tile-grid">
             {content.posts.map((post, index) => (
               <article key={post.id}>
@@ -189,7 +211,7 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
-        </section>
+        </section>}
 
         <section id="contact" className="portfolio-section contact-section-classic" aria-labelledby="contact-title">
           <div className="contact-copy" data-reveal="section-head">
