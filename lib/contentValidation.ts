@@ -146,7 +146,7 @@ export function validatePortfolioContent(
     !validText(content.projectsHeading, LIMITS.medium) ||
     !validText(content.projectsDescription, LIMITS.long) ||
     !validText(content.skillsHeading, LIMITS.medium) ||
-    !validText(content.skillsDescription, LIMITS.long) ||
+    !validText(content.skillsDescription, LIMITS.long, false) ||
     !validText(content.writingHeading, LIMITS.medium) ||
     !validText(content.writingDescription, LIMITS.long)
   ) {
@@ -188,6 +188,7 @@ export function validatePortfolioContent(
     !validText(content.resumeUrl, LIMITS.medium, false) ||
     !isSafeLink(content.resumeUrl) ||
     !isSafeMediaUrl(content.portraitUrl) ||
+    !isSafeMediaUrl(content.aboutImageUrl) ||
     !isSafeMediaUrl(content.siteLogoUrl)
   ) {
     return {

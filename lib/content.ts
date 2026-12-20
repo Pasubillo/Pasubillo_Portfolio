@@ -32,6 +32,7 @@ export type PortfolioContent = {
   email: string;
   resumeUrl: string;
   portraitUrl: string;
+  aboutImageUrl: string;
   siteLogoUrl: string;
   menu: MenuItem[];
   projects: Project[];
@@ -51,9 +52,8 @@ export const defaultContent: PortfolioContent = {
   projectsHeading: "Selected work, built with purpose.",
   projectsDescription:
     "Template case studies are ready to replace with live projects, outcomes, and links from the administration area.",
-  skillsHeading: "Clear thinking across the full web stack.",
-  skillsDescription:
-    "I am a freelance programmer focused on accessible, responsive websites and web applications. I care about thoughtful interfaces, dependable code, and making every screen feel effortless to use.",
+  skillsHeading: "Skills",
+  skillsDescription: "",
   writingHeading: "Notes on design and development.",
   writingDescription:
     "Practical observations from building useful products for the web.",
@@ -62,9 +62,10 @@ export const defaultContent: PortfolioContent = {
   email: "",
   resumeUrl: "",
   portraitUrl: "",
+  aboutImageUrl: "",
   siteLogoUrl: "",
   menu: [
-    { id: "about", label: "ABOUT", href: "#top", enabled: true },
+    { id: "about", label: "ABOUT", href: "#about", enabled: true },
     { id: "projects", label: "PROJECTS", href: "#projects", enabled: true },
     { id: "skills", label: "SKILLS", href: "#skills", enabled: true },
     { id: "education", label: "EDUCATION", href: "#education", enabled: true },
@@ -143,10 +144,18 @@ export const defaultContent: PortfolioContent = {
   ],
 };
 
+const LEGACY_SKILLS_HEADING = "Clear thinking across the full web stack.";
+const LEGACY_SKILLS_DESCRIPTION =
+  "I am a freelance programmer focused on accessible, responsive websites and web applications. I care about thoughtful interfaces, dependable code, and making every screen feel effortless to use.";
+
 export function normalizePortfolioContent(value?: Partial<PortfolioContent> | null): PortfolioContent {
   if (!value) return defaultContent;
   const menu = (Array.isArray(value.menu) ? value.menu : defaultContent.menu)
-    .map((item) => ({ ...item, enabled: item.enabled !== false }));
+    .map((item) => ({
+      ...item,
+      href: item.id === "about" && item.href === "#top" ? "#about" : item.href,
+      enabled: item.enabled !== false,
+    }));
   if (!menu.some((item) => item.id === "contact" || (item.label.trim().toLowerCase() === "contact" && item.href === "#contact"))) {
     menu.push({ id: "contact", label: "CONTACT", href: "#contact", enabled: true });
   }
@@ -154,6 +163,8 @@ export function normalizePortfolioContent(value?: Partial<PortfolioContent> | nu
   return {
     ...defaultContent,
     ...value,
+    skillsHeading: value.skillsHeading === LEGACY_SKILLS_HEADING ? defaultContent.skillsHeading : value.skillsHeading ?? defaultContent.skillsHeading,
+    skillsDescription: value.skillsDescription === LEGACY_SKILLS_DESCRIPTION ? defaultContent.skillsDescription : value.skillsDescription ?? defaultContent.skillsDescription,
     menu,
     projects: Array.isArray(value.projects) ? value.projects.map((project, index) => ({
       ...defaultContent.projects[index % defaultContent.projects.length],

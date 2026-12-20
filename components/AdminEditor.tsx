@@ -76,7 +76,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
   const sectionDirty = (section: AdminSectionId) => {
     if (section === "dashboard") return dirty;
     if (section === "profile") {
-      return ["name", "title", "aboutHeading", "aboutCopy", "availability", "location", "portraitUrl", "siteLogoUrl"].some((key) => draft[key as keyof PortfolioContent] !== savedContent[key as keyof PortfolioContent]);
+      return ["name", "title", "aboutHeading", "aboutCopy", "availability", "location", "portraitUrl", "aboutImageUrl", "siteLogoUrl"].some((key) => draft[key as keyof PortfolioContent] !== savedContent[key as keyof PortfolioContent]);
     }
     if (section === "projects") return JSON.stringify(draft.projects) !== JSON.stringify(savedContent.projects) || draft.projectsHeading !== savedContent.projectsHeading || draft.projectsDescription !== savedContent.projectsDescription;
     if (section === "skills") return JSON.stringify(draft.skills) !== JSON.stringify(savedContent.skills) || draft.skillsHeading !== savedContent.skillsHeading || draft.skillsDescription !== savedContent.skillsDescription;
@@ -268,6 +268,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
             <div className="admin-media-grid">
               <AdminMediaUpload label="Portrait photo" hint="Shown in the main portfolio introduction. A portrait PNG, JPEG, or WebP works best." value={draft.portraitUrl} previewFit="cover" onChange={(portraitUrl) => setDraft({ ...draft, portraitUrl })} />
               <AdminMediaUpload label="Site logo" hint="Shown beside your identity in the navigation. Use a transparent logo when possible." value={draft.siteLogoUrl} onChange={(siteLogoUrl) => setDraft({ ...draft, siteLogoUrl })} />
+              <AdminMediaUpload label="About Me photo" hint="A separate photo shown beside the About Me section." value={draft.aboutImageUrl} previewFit="cover" onChange={(aboutImageUrl) => setDraft({ ...draft, aboutImageUrl })} />
             </div>
             <div className="field-grid">
               <label>Name<input maxLength={120} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>

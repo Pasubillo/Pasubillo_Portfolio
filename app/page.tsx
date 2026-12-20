@@ -148,11 +148,29 @@ export default async function HomePage() {
           </div>
         </section>}
 
+        <section id="about" className="portfolio-section about-me-section" aria-labelledby="about-title">
+          <div className="about-me-grid" data-reveal="section-head">
+            <figure className="about-me-photo">
+              <Image
+                src={content.aboutImageUrl || content.portraitUrl || portraitPlate}
+                alt={`${content.name} portrait`}
+                fill
+                sizes="(max-width: 900px) 100vw, 36vw"
+                unoptimized={Boolean(content.aboutImageUrl || content.portraitUrl)}
+              />
+            </figure>
+            <div className="about-me-copy">
+              <h2 id="about-title">About Me</h2>
+              <p>{content.aboutCopy}</p>
+            </div>
+          </div>
+        </section>
+
         {hasSkills && <section id="skills" className="portfolio-section skills-section" aria-labelledby="skills-title">
-          <div className="section-intro" data-reveal="section-head">
+          <div className="section-intro skills-intro" data-reveal="section-head">
             <div>
               <h2 id="skills-title">{content.skillsHeading}</h2>
-              <p>{content.skillsDescription}</p>
+              {content.skillsDescription && <p>{content.skillsDescription}</p>}
             </div>
           </div>
           <div className="skill-grid" data-reveal="tile-grid">

@@ -763,8 +763,16 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
 .section-index { color: var(--classic-blue); font-size: 13px; font-weight: 800; letter-spacing: .12em; line-height: 1.2; text-transform: uppercase; }
 .section-intro h2,
 .credentials-column > h2,
-.contact-copy h2 { max-width: 900px; font-size: clamp(48px, 5.1vw, 80px); font-weight: 750; line-height: .98; letter-spacing: -.045em; }
+.contact-copy h2,
+.about-me-copy h2 { max-width: 900px; font-size: clamp(48px, 5.1vw, 80px); font-weight: 750; line-height: .98; letter-spacing: -.045em; }
 .section-intro > div > p { max-width: 760px; margin-top: 28px; color: var(--classic-muted); font-size: clamp(18px, 1.45vw, 23px); line-height: 1.55; }
+.about-me-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(44px, 7vw, 104px); align-items: center; }
+.about-me-photo { position: relative; width: 100%; max-width: 520px; aspect-ratio: 4 / 5; overflow: hidden; background: #e8ebef; }
+.about-me-photo img { object-fit: cover; object-position: center; }
+.about-me-copy p { max-width: 65ch; margin-top: 28px; color: var(--classic-muted); font-size: clamp(18px, 1.45vw, 23px); line-height: 1.6; }
+.skills-intro { display: block; margin-bottom: clamp(28px, 3vw, 48px); }
+.skills-intro > div { grid-column: auto; }
+.skills-intro > div > p { margin-top: 18px; }
 
 .ledger-list { border-top: 1px solid #9ea3aa; }
 .ledger-row { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(250px, .55fr); gap: clamp(26px, 4vw, 72px); padding-block: 42px; border-bottom: 1px solid var(--classic-line); }
@@ -1019,8 +1027,12 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
   .section-intro > div { grid-column: 1; }
   .section-intro h2,
   .credentials-column > h2,
-  .contact-copy h2 { font-size: clamp(40px, 11vw, 58px); }
+  .contact-copy h2,
+  .about-me-copy h2 { font-size: clamp(40px, 11vw, 58px); }
   .section-intro > div > p { margin-top: 20px; font-size: 17px; }
+  .about-me-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .about-me-photo { max-width: none; max-height: 520px; aspect-ratio: 4 / 4.5; }
+  .about-me-copy p { margin-top: 20px; font-size: 17px; }
   .ledger-row { grid-template-columns: 44px 1fr; gap: 16px; padding-block: 32px; }
   .ledger-main h3 { font-size: 32px; }
   .ledger-meta { grid-column: 2; gap: 20px; }
