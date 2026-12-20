@@ -57,7 +57,13 @@ export function CertificateCarousel({ certificates }: { certificates: Certificat
         </div>
       </div>
       {certificates.length ? (
-        <div className="certificate-carousel-track" ref={trackRef} role="region" aria-label="Certificate gallery" tabIndex={0}>
+        <div
+          className={`certificate-carousel-track${certificates.length === 1 ? " is-single-slide" : ""}`}
+          ref={trackRef}
+          role="region"
+          aria-label="Certificate gallery"
+          tabIndex={0}
+        >
           {certificates.map((certificate, index) => {
             const isBadge = Boolean(certificate.badgeUrl);
             const imageUrl = certificate.badgeUrl || certificate.imageUrl;

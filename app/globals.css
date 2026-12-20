@@ -766,10 +766,11 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
 .contact-copy h2,
 .about-me-copy h2 { max-width: 900px; font-size: clamp(48px, 5.1vw, 80px); font-weight: 750; line-height: .98; letter-spacing: -.045em; }
 .section-intro > div > p { max-width: 760px; margin-top: 28px; color: var(--classic-muted); font-size: clamp(18px, 1.45vw, 23px); line-height: 1.55; }
-.about-me-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(44px, 7vw, 104px); align-items: center; }
-.about-me-photo { position: relative; width: 100%; max-width: 520px; aspect-ratio: 4 / 5; overflow: hidden; background: #e8ebef; }
+.about-me-section { padding-block: clamp(48px, 4vw, 64px); }
+.about-me-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(32px, 4vw, 64px); align-items: center; }
+.about-me-photo { position: relative; width: 100%; max-width: 460px; aspect-ratio: 4 / 4.5; overflow: hidden; background: #e8ebef; }
 .about-me-photo img { object-fit: cover; object-position: center; }
-.about-me-copy p { max-width: 65ch; margin-top: 28px; color: var(--classic-muted); font-size: clamp(18px, 1.45vw, 23px); line-height: 1.6; }
+.about-me-copy p { max-width: 65ch; margin-top: 20px; color: var(--classic-muted); font-size: clamp(18px, 1.45vw, 23px); line-height: 1.55; }
 .skills-intro { display: block; margin-bottom: clamp(28px, 3vw, 48px); }
 .skills-intro > div { grid-column: auto; }
 .skills-intro > div > p { margin-top: 18px; }
@@ -802,7 +803,7 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
 .education-section,
 .certificates-section { display: block; }
 .education-section .credential-list { max-width: none; }
-.certificates-section .certificate-carousel { max-width: 980px; margin-top: 38px; }
+.certificates-section .certificate-carousel { width: 100%; max-width: none; margin-top: 38px; }
 .credentials-column > h2 { font-size: clamp(45px, 4.5vw, 68px); }
 .credential-list { margin-top: 38px; border-top: 1px solid #9ea3aa; }
 .credential-list article { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: 22px; row-gap: 12px; align-content: start; padding-block: 26px 28px; border-bottom: 1px solid var(--classic-line); }
@@ -823,6 +824,7 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
 .certificate-carousel-controls button:disabled { cursor: not-allowed; color: var(--classic-muted); opacity: .45; }
 .certificate-carousel-controls button svg { width: 18px; height: 18px; }
 .certificate-carousel-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 16px) / 2); gap: 16px; overflow-x: auto; overscroll-behavior-inline: contain; padding-bottom: 2px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.certificate-carousel-track.is-single-slide { grid-auto-columns: 100%; }
 .certificate-carousel-track::-webkit-scrollbar { display: none; }
 .certificate-slide { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding-bottom: 20px; border-bottom: 1px solid var(--classic-line); scroll-snap-align: start; }
 .certificate-slide-media { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 16px; overflow: hidden; border: 1px solid var(--classic-line); background: var(--classic-ground); }
@@ -1030,9 +1032,10 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
   .contact-copy h2,
   .about-me-copy h2 { font-size: clamp(40px, 11vw, 58px); }
   .section-intro > div > p { margin-top: 20px; font-size: 17px; }
-  .about-me-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .about-me-photo { max-width: none; max-height: 520px; aspect-ratio: 4 / 4.5; }
-  .about-me-copy p { margin-top: 20px; font-size: 17px; }
+  .about-me-section { padding-block: 40px; }
+  .about-me-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .about-me-photo { justify-self: center; max-width: 380px; aspect-ratio: 1; }
+  .about-me-copy p { margin-top: 16px; font-size: 17px; }
   .ledger-row { grid-template-columns: 44px 1fr; gap: 16px; padding-block: 32px; }
   .ledger-main h3 { font-size: 32px; }
   .ledger-meta { grid-column: 2; gap: 20px; }
