@@ -4,6 +4,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { CertificateCarousel } from "@/components/CertificateCarousel";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { ScrollRevealController } from "@/components/ScrollRevealController";
+import { ClassicMobileMenu } from "@/components/ClassicMobileMenu";
 import portraitPlate from "@/assets/plates/portrait.png";
 import projectOnePlate from "@/assets/plates/project-one-visual.png";
 import projectTwoPlate from "@/assets/plates/project-two-visual.png";
@@ -57,6 +58,7 @@ export default async function HomePage() {
               <a href={item.href} key={item.id}>{item.label}</a>
             ))}
           </nav>
+          <ClassicMobileMenu menu={content.menu} />
           <span className="r-header-rule" data-region="header-rule" aria-hidden="true" />
         </header>
 
@@ -104,13 +106,7 @@ export default async function HomePage() {
           })}
         </section>
         </div>
-        <section id="all-projects" className="portfolio-section projects-ledger" aria-labelledby="all-projects-title">
-          <div className="section-intro" data-reveal="section-head">
-            <div>
-              <h2 id="all-projects-title">{content.projectsHeading}</h2>
-              <p>{content.projectsDescription}</p>
-            </div>
-          </div>
+        <section id="all-projects" className="portfolio-section projects-ledger" aria-label="All projects">
           <div className="ledger-list" data-reveal="ledger">
             {content.projects.map((project, index) => (
               <article className="ledger-row" key={project.id}>
@@ -148,7 +144,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="education" className="portfolio-section credentials-section" aria-labelledby="education-title">
+        <section id="education" className="portfolio-section education-section" aria-labelledby="education-title">
           <div className="credentials-column" data-reveal="credential-stack">
             <h2 id="education-title">Education</h2>
             <div className="credential-list">
@@ -162,7 +158,10 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-          <div id="certificates" className="credentials-column" aria-labelledby="certificates-title" data-reveal="credential-stack">
+        </section>
+
+        <section id="certificates" className="portfolio-section certificates-section" aria-labelledby="certificates-title">
+          <div className="credentials-column" data-reveal="credential-stack">
             <h2 id="certificates-title">Certificates</h2>
             <CertificateCarousel certificates={content.certificates} />
           </div>
@@ -179,10 +178,7 @@ export default async function HomePage() {
           </section>
         )}
 
-        <section id="blog" className="portfolio-section writing-section" aria-labelledby="blog-title">
-          <div className="section-intro" data-reveal="section-head">
-            <div><h2 id="blog-title">{content.writingHeading}</h2><p>{content.writingDescription}</p></div>
-          </div>
+        <section id="blog" className="portfolio-section writing-section" aria-label="Blog posts">
           <div className="post-grid" data-reveal="tile-grid">
             {content.posts.map((post, index) => (
               <article key={post.id}>

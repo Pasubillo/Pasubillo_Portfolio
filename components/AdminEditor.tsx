@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   AlertCircle, ArrowDown, ArrowUp, Award, BookOpen, CheckCircle2, Database,
   ChevronDown, ExternalLink, FileText, FolderKanban, GraduationCap, HardDrive, LayoutDashboard,
-  Mail, Menu, Plus, RotateCcw, Save, ShieldCheck, Sparkles, Trash2, UserRound,
+  Mail, Menu, Plus, RotateCcw, Save, ShieldCheck, Sparkles, Trash2, UserRound, X,
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -49,6 +49,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
   const [draft, setDraft] = useState<PortfolioContent>(content);
   const [savedJson, setSavedJson] = useState(() => JSON.stringify(content));
   const [activeSection, setActiveSection] = useState<AdminSectionId>("dashboard");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -90,6 +91,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
   };
 
   const go = (section: AdminSectionId) => {
+    setMobileMenuOpen(false);
     setActiveSection(section);
     window.history.replaceState(null, "", `#${section}`);
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -128,6 +130,28 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    document.body.dataset.adminMenuOpen = "true";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      delete document.body.dataset.adminMenuOpen;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1025px)");
+    const closeAtDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileMenuOpen(false);
+    };
+    query.addEventListener("change", closeAtDesktop);
+    return () => query.removeEventListener("change", closeAtDesktop);
+  }, []);
 
   if (!hydrated) return <main className="admin-loading" aria-live="polite">Loading portfolio editor…</main>;
 
@@ -168,6 +192,16 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
 
       <div className="admin-studio-workspace">
         <header className="admin-studio-topbar">
+          <button
+            className="admin-mobile-menu-trigger"
+            type="button"
+            aria-label={mobileMenuOpen ? "Close admin navigation" : "Open admin navigation"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="admin-mobile-navigation"
+            onClick={() => setMobileMenuOpen((current) => !current)}
+          >
+            {mobileMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
           <div><h1>{current.title}</h1><p>{current.description}</p></div>
           <div className="admin-studio-save-state">
             <span className={dirty ? "is-dirty" : "is-saved"}><i />{saving ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}</span>
@@ -176,9 +210,27 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
           </div>
         </header>
 
-        <nav className="admin-studio-mobile-nav" aria-label="Admin sections">
-          {ADMIN_SECTIONS.map((section) => <button className={activeSection === section.id ? "is-active" : ""} type="button" onClick={() => go(section.id)} key={`mobile-${section.id}`}>{section.label}</button>)}
-        </nav>
+        {mobileMenuOpen && (
+          <>
+            <button className="admin-mobile-menu-backdrop" type="button" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)} />
+            <nav id="admin-mobile-navigation" className="admin-mobile-navigation" aria-label="Admin sections">
+              <div className="admin-mobile-navigation-heading">
+                <span>Portfolio admin</span>
+                <button type="button" aria-label="Close admin navigation" onClick={() => setMobileMenuOpen(false)}><X aria-hidden="true" /></button>
+              </div>
+              {ADMIN_SECTIONS.map((section) => {
+                const Icon = section.icon;
+                return (
+                  <button className={activeSection === section.id ? "is-active" : ""} type="button" onClick={() => go(section.id)} key={`mobile-${section.id}`}>
+                    <Icon aria-hidden="true" /><span>{section.label}</span>
+                  </button>
+                );
+              })}
+              <Link href="/" target="_blank"><ExternalLink aria-hidden="true" /> View live portfolio</Link>
+              <AdminLogoutButton />
+            </nav>
+          </>
+        )}
 
         <div className="admin-studio-content">
           {activeSection === "dashboard" && (
