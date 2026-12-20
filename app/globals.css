@@ -794,7 +794,7 @@ html[data-back-to-top-visible="true"] .back-to-top { opacity: 1; visibility: vis
 .credentials-section { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 6vw, 84px); }
 .education-section,
 .certificates-section { display: block; }
-.education-section .credential-list { max-width: 980px; }
+.education-section .credential-list { max-width: none; }
 .certificates-section .certificate-carousel { max-width: 980px; margin-top: 38px; }
 .credentials-column > h2 { font-size: clamp(45px, 4.5vw, 68px); }
 .credential-list { margin-top: 38px; border-top: 1px solid #9ea3aa; }
