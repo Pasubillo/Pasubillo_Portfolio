@@ -325,11 +325,11 @@ html[data-intro-seen="true"] .loading-screen { display: none; }
 .admin-repeat-card > .field-grid + .field-grid { margin-top: 0; }
 .admin-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
 .field-grid .admin-media-grid.wide { grid-column: 1 / -1; margin-bottom: 4px; }
-.admin-media-field { display: grid; grid-template-columns: minmax(104px, 40%) minmax(0, 1fr); grid-template-areas: "copy copy" "preview actions" "error error"; gap: 10px 14px; min-width: 0; padding: 14px; border: 1px solid var(--line-soft); border-radius: 11px; background: var(--surface-admin); }
+.admin-media-field { display: grid; grid-template-columns: clamp(104px, 18vw, 144px) minmax(0, 1fr); grid-template-areas: "copy copy" "preview actions" "error error"; gap: 10px 14px; min-width: 0; padding: 14px; border: 1px solid var(--line-soft); border-radius: 11px; background: var(--surface-admin); }
 .admin-media-copy { display: grid; grid-area: copy; gap: 4px; min-height: 0; }
 .admin-media-copy strong { font-size: 12px; letter-spacing: .02em; }
 .admin-media-copy span { color: var(--muted); font-size: 11px; line-height: 1.45; }
-.admin-media-preview { position: relative; display: grid; grid-area: preview; place-items: center; overflow: hidden; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface-subtle); }
+.admin-media-preview { position: relative; display: grid; grid-area: preview; place-items: center; overflow: hidden; width: 100%; max-width: 144px; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface-subtle); }
 .admin-media-preview img { object-fit: contain; padding: 10px; }
 .admin-media-preview.is-cover img { object-fit: cover; padding: 0; }
 .admin-media-preview > span { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
@@ -388,7 +388,7 @@ html[data-theme="dark"] .admin-studio { --admin-accent: #78b2ff; }
   .admin-discard { margin-left: auto; }
   .admin-dashboard-stats button { min-height: 118px; }
   .admin-health, .admin-quick-actions { padding: 17px; }
-  .admin-media-field { grid-template-columns: minmax(84px, 38%) minmax(0, 1fr); gap: 9px; padding: 10px; }
+  .admin-media-field { gap: 9px; padding: 10px; }
   .admin-media-actions button { gap: 6px; min-height: 36px; padding-inline: 8px; font-size: 10px; }
   .admin-toast { right: 14px; bottom: 82px; }
 }

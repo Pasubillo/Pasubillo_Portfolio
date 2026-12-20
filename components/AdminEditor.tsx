@@ -364,7 +364,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                   <ChevronDown aria-hidden="true" />
                 </summary>
                 <div className="field-grid">
-                <div className="wide"><AdminMediaUpload label="Institution logo" hint="Optional school or university logo displayed with this education record." value={entry.logoUrl} onChange={(logoUrl) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, logoUrl } : item) })} /></div>
+                <div className="admin-media-grid wide"><AdminMediaUpload label="Institution logo" hint="Optional school or university logo displayed with this education record." value={entry.logoUrl} onChange={(logoUrl) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, logoUrl } : item) })} /></div>
                 <label>Program or degree<input maxLength={300} value={entry.program} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, program: e.target.value } : item) })} /></label>
                 <label>Period<input maxLength={120} value={entry.period} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, period: e.target.value } : item) })} /></label>
                 <label className="wide">School or institution<input maxLength={300} value={entry.school} onChange={(e) => setDraft({ ...draft, education: draft.education.map((item) => item.id === entry.id ? { ...item, school: e.target.value } : item) })} /></label>
@@ -410,7 +410,7 @@ export function AdminEditor({ adminEmail }: { adminEmail: string }) {
                   <ChevronDown aria-hidden="true" />
                 </summary>
                 <div className="field-grid">
-                <div className="wide"><AdminMediaUpload label="Achievement badge" hint="Optional award badge, seal, or recognition mark." value={achievement.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, badgeUrl } : item) })} /></div>
+                <div className="admin-media-grid wide"><AdminMediaUpload label="Achievement badge" hint="Optional award badge, seal, or recognition mark." value={achievement.badgeUrl} onChange={(badgeUrl) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, badgeUrl } : item) })} /></div>
                 <label>Year<input maxLength={20} value={achievement.year} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, year: e.target.value } : item) })} /></label>
                 <label>Achievement title<input maxLength={300} value={achievement.title} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, title: e.target.value } : item) })} /></label>
                 <label className="wide">Details<textarea maxLength={2000} value={achievement.detail} onChange={(e) => setDraft({ ...draft, achievements: draft.achievements.map((item) => item.id === achievement.id ? { ...item, detail: e.target.value } : item) })} /></label>
